@@ -60,298 +60,727 @@ base_map_theme <- theme_bw() +
     legend.title = element_text(face = "bold")
   )
 
+# map_extent <- coord_sf(
+#   xlim = c(530000, 1228000),
+#   ylim = c(366000, 1101000),
+#   expand = FALSE
+# )
+
 map_extent <- coord_sf(
-  xlim = c(530000, 1228000),
-  ylim = c(366000, 1101000),
+  xlim = c(510000, 1248000),
+  ylim = c(346000, 1121000),
   expand = FALSE
 )
 
-plot_data <- bind_rows(
-  spatialised_sf %>%
-    mutate(species = "Eelgrass dataset (1993–2023)\n10 spatial folds",
-           fold = factor(fold_eelgrass)),
-  spatialised_sf %>%
-    mutate(species = "Surfgrass dataset (1993–2023)\n10 spatial folds",
-           fold = factor(fold_seagrass))
+sp_blocks_eelgrass <- blockCV::cv_spatial(
+  x = spatialised_sf,
+  k = 10,
+  size = 110000,
+  hexagon = FALSE,
+  selection = "random",
+  biomod2 = FALSE,
+  seed = 42,
+  plot = FALSE
+)
+fold_labels <- st_centroid(sp_blocks_eelgrass$blocks)
+
+eelgrass_sf <- spatialised_sf %>%
+  mutate(
+    presence = factor(
+      ifelse(ZO == 1, "Presence", "Absence"),
+      levels = c("Absence", "Presence")
+    )
+  )
+
+sp_blocks_seagrass <- blockCV::cv_spatial(
+  x = spatialised_sf,
+  k = 10,
+  size = 160000,
+  hexagon = FALSE,
+  selection = "random",
+  biomod2 = FALSE,
+  seed = 123,
+  plot = FALSE
 )
 
-spatial_fold <- ggplot() +
-  geom_sf(data = coastline,
-          fill = "grey96",
-          colour = "grey60",
-          linewidth = 0.3) +
-  geom_sf(data = plot_data,
-          aes(colour = fold),
-          size = 1.2) +
-  facet_wrap(~species) +
-  scale_colour_manual(values = jewel_cb_10, name = "Spatial fold") +
+fold_labels_surf <- st_centroid(sp_blocks_seagrass$blocks)
+
+surfgrass_sf <- spatialised_sf %>%
+  mutate(
+    presence = factor(
+      ifelse(PH == 1, "Presence", "Absence"),
+      levels = c("Absence", "Presence")
+    )
+  )
+
+spatial_fold_eelgrass <- ggplot() +
+  geom_sf(
+    data = coastline,
+    fill = "grey95",
+    colour = "grey60",
+    linewidth = 0.3
+  ) +
+  geom_sf(
+    data = filter(eelgrass_sf, presence == "Absence"),
+    aes(colour = presence),
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  geom_sf(
+    data = filter(eelgrass_sf, presence == "Presence"),
+    aes(colour = presence),
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Presence" = "#009E73", "Absence" = "grey40"
+    ),
+    labels = c(
+      paste0("Absence\n(n = ", sum(eelgrass_sf$presence == "Absence"), ")"),
+      paste0("Presence\n(n = ", sum(eelgrass_sf$presence == "Presence"), ")")
+    )
+  ) +
+  geom_sf(
+    data = sp_blocks_eelgrass$blocks,
+    fill = NA,
+    colour = "black",
+    linewidth = 0.5
+  ) +
+  geom_sf_text(
+    data = fold_labels,
+    aes(label = folds),
+    size = 4,
+    fontface = "bold"
+  ) +
   coord_sf(
-    xlim = c(530000, 1228000),
-    ylim = c(366000, 1101000),
+    xlim = c(510000, 1248000),
+    ylim = c(346000, 1121000),
     expand = FALSE
+  ) +
+  labs(
+    title = "Eelgrass dataset (1993-2023)\nTen spatial folds",
+    x = NULL,
+    y = NULL
   ) +
   theme_bw() +
   theme(
     panel.grid = element_blank(),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold"),
-    legend.position = "none"
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 10
+    ),
+    legend.position = "bottom"
   )
 
-ggsave(
-  filename = "figures/spatial_folds.png",
-  plot = spatial_fold,
-  width = 10,
-  height = 6,
-  dpi = 300,
-  bg = "white"
-)
+
+spatial_fold_surfgrass <- ggplot() +
+  geom_sf(
+    data = coastline,
+    fill = "grey95",
+    colour = "grey60",
+    linewidth = 0.3
+  ) +
+  geom_sf(
+    data = filter(surfgrass_sf, presence == "Absence"),
+    aes(colour = presence),
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  geom_sf(
+    data = filter(surfgrass_sf, presence == "Presence"),
+    aes(colour = presence),
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Presence" = "#D55E00", "Absence" = "grey40"
+    ),
+    labels = c(
+      paste0("Absence\n(n = ", sum(surfgrass_sf$presence == "Absence"), ")"),
+      paste0("Presence\n(n = ", sum(surfgrass_sf$presence == "Presence"), ")")
+    )
+  ) +
+  geom_sf(
+    data = sp_blocks_seagrass$blocks,
+    fill = NA,
+    colour = "black",
+    linewidth = 0.5
+  ) +
+  geom_sf_text(
+    data = fold_labels_surf,
+    aes(label = folds),
+    size = 4,
+    fontface = "bold"
+  ) +
+  coord_sf(
+    xlim = c(510000, 1248000),
+    ylim = c(346000, 1121000),
+    expand = FALSE
+  )+
+  labs(
+    title = "Surfgrass dataset (1993-2023)\nTen spatial folds",
+    x = NULL,
+    y = NULL
+  ) +
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 10
+    ),
+    legend.position = "bottom"
+  )
 
 
 
 # Training data
 data_pre2013 <- spatialised_sf %>%
   filter(Year < 2010) %>%
-  mutate(row_id = row_number())
+  mutate(
+    habitat = case_when(
+      ZO == 1 & PH == 1 ~ "Co-occur",
+      ZO == 1 ~ "Eelgrass",
+      PH == 1 ~ "Surfgrass",
+      TRUE ~ "Absence"
+    ))
+hab_counts_pre <- table(data_pre2013$habitat)
+
+hab_labels_pre <- c(
+  "Eelgrass" = paste0("Eelgrass\n(n = ", hab_counts_pre["Eelgrass"], ")"),
+  "Surfgrass" = paste0("Surfgrass\n(n = ", hab_counts_pre["Surfgrass"], ")"),
+  "Co-occur" = paste0("Co-occur\n(n = ", hab_counts_pre["Co-occur"], ")"),
+  "Absence" = paste0("Absence\n(n = ", hab_counts_pre["Absence"], ")")
+)
 
 # Testing data
 data_post2013 <- spatialised_sf %>%
-  filter(Year > 2012)
-
-# Create folds
-set.seed(123)
-folds <- rsample::vfold_cv(data_pre2013, v = 10, strata = "ZO")
-
-# Assign fold numbers
-data_pre2013$tempfold <- NA_integer_
-
-for (i in seq_along(folds$splits)) {
-  test_ids <- rsample::assessment(folds$splits[[i]])$row_id
-  data_pre2013$tempfold[
-    match(test_ids, data_pre2013$row_id)
-  ] <- i
-}
-
-# Add panel labels
-data_pre2013 <- data_pre2013 %>%
+  filter(Year > 2012) %>%
   mutate(
-    panel = "Eelgrass training dataset (1993–2009)\n10 random folds",
-    plot_group = factor(tempfold)
-  )
+    habitat = case_when(
+      ZO == 1 & PH == 1 ~ "Co-occur",
+      ZO == 1 ~ "Eelgrass",
+      PH == 1 ~ "Surfgrass",
+      TRUE ~ "Absence"
+    ))
 
-data_post2013 <- data_post2013 %>%
-  mutate(
-    panel = "Eelgrass and surfgrass\ntesting dataset (2013–2023)",
-    plot_group = "Testing"
-  )
+hab_counts_post <- table(data_post2013$habitat)
 
-# Combine datasets
-plot_data <- bind_rows(data_pre2013, data_post2013)
+hab_labels_post <- c(
+  "Eelgrass" = paste0("Eelgrass\n(n = ", hab_counts_post["Eelgrass"], ")"),
+  "Surfgrass" = paste0("Surfgrass\n(n = ", hab_counts_post["Surfgrass"], ")"),
+  "Co-occur" = paste0("Co-occur\n(n = ", hab_counts_post["Co-occur"], ")"),
+  "Absence" = paste0("Absence\n(n = ", hab_counts_post["Absence"], ")")
+)
 
-# Plot
-temp_fold <- ggplot() +
+train_plot <- ggplot() +
   geom_sf(
     data = coastline,
-    fill = "grey96",
+    fill = "grey95",
     colour = "grey60",
     linewidth = 0.3
   ) +
-  geom_sf(data = data_pre2013,
-          aes(colour = factor(tempfold)),
-          size = 1.2) +
-  geom_sf(data = data_post2013,
-          colour = "#F58518",
-          size = 1.2) +
-  facet_wrap(~panel) +
-  scale_colour_manual(values = okabe_ito_10, name = "Random fold")+
+  geom_sf(
+    data = filter(data_pre2013, habitat == "Absence"),
+    aes(colour = habitat),
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  geom_sf(
+    data = filter(data_pre2013, habitat == "Surfgrass"),
+    aes(colour = habitat),
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  geom_sf(
+    data = filter(data_pre2013, habitat == "Eelgrass"),
+    aes(colour = habitat),
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  geom_sf(
+    data = filter(data_pre2013, habitat == "Co-occur"),
+    aes(colour = habitat),
+    alpha = 1,
+    size = 0.5
+  ) +
+  scale_colour_manual(
+    name = NULL,
+    values = c(
+      "Eelgrass" = "#009E73",
+      "Surfgrass" = "#D55E00",
+      "Co-occur" = "#882255",
+      "Absence" = "grey40"
+    ),
+    labels = hab_labels_pre,
+    guide = guide_legend(nrow = 2, byrow = TRUE)
+  ) +
   coord_sf(
-    xlim = c(530000, 1228000),
-    ylim = c(366000, 1101000),
+    xlim = c(510000, 1248000),
+    ylim = c(346000, 1121000),
     expand = FALSE
+  ) +
+  labs(
+    title = "Temporal training dataset\n(1993-2009)",
+    x = NULL,
+    y = NULL
   ) +
   theme_bw() +
   theme(
     panel.grid = element_blank(),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold"),
-    legend.position = "none"
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 10),
+    legend.position = "bottom"
   )
-
-ggsave(
-  filename = "figures/temp_folds.png",
-  plot = temp_fold,
-  width = 10,
-  height = 6,
-  dpi = 300,
-  bg = "white"
-)
-
-
-
+  
+  
+  
+  
+  test_plot <- ggplot() +
+    geom_sf(
+      data = coastline,
+      fill = "grey95",
+      colour = "grey60",
+      linewidth = 0.3
+    ) +
+    geom_sf(
+      data = filter(data_post2013, habitat == "Absence"),
+      aes(colour = habitat),
+      alpha = 0.8,
+      size = 0.5
+    ) +
+    geom_sf(
+      data = filter(data_post2013, habitat == "Surfgrass"),
+      aes(colour = habitat),
+      alpha = 0.8,
+      size = 0.5
+    ) +
+    geom_sf(
+      data = filter(data_post2013, habitat == "Eelgrass"),
+      aes(colour = habitat),
+      alpha = 0.8,
+      size = 0.5
+    ) +
+    geom_sf(
+      data = filter(data_post2013, habitat == "Co-occur"),
+      aes(colour = habitat),
+      alpha = 1,
+      size = 0.5
+    ) + 
+    scale_colour_manual(
+      name = NULL,
+      values = c(
+        "Eelgrass" = "#009E73",
+        "Surfgrass" = "#D55E00",
+        "Co-occur" = "#882255",
+        "Absence" = "grey40"
+      ),
+      labels = hab_labels_post,
+      guide = guide_legend(nrow = 2, byrow = TRUE)
+    )  +
+    coord_sf(
+      xlim = c(510000, 1248000),
+      ylim = c(346000, 1121000),
+      expand = FALSE
+    ) +
+    labs(
+      title = "Temporal testing dataset\n(2013-2023)",
+      x = NULL,
+      y = NULL
+    ) +
+    theme_bw() +
+    theme(
+      panel.grid = element_blank(),
+      plot.title = element_text(face = "bold", hjust = 0.5, size = 10),
+      legend.position = "bottom"
+    )
+  
+  
+  
+  
+  theme_top <- theme(
+    axis.text.x = element_blank(),
+    axis.ticks.x = element_blank()
+  )
+  
+  theme_right <- theme(
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank()
+  )
+  
+  spatial_fold_eelgrass <- spatial_fold_eelgrass +
+    theme_top
+  
+  spatial_fold_surfgrass <- spatial_fold_surfgrass +
+    theme_top +
+    theme_right
+  
+  test_plot <- test_plot +
+    theme_right
+  
+  library(patchwork)
+  
+  combined_plot <-
+    (spatial_fold_eelgrass | spatial_fold_surfgrass) /
+    (train_plot | test_plot) +
+    plot_annotation(tag_levels = "A")
+  
+  
+  
+  combined_plot +
+    plot_layout(
+      widths = c(1, 1),
+      heights = c(1, 1)
+    ) &
+    theme(
+      panel.spacing = unit(0.5, "lines")
+    )
+  
+  combined_plot
+  
+  ggsave(
+    filename = "./figures/Figure_SpatialTemporalDatasets.png",
+    plot = combined_plot,
+    width = 250,
+    height = 200,
+    units = "mm",
+    dpi = 300,
+    bg = "white"
+  )
+  
 
 # make plots of eelgrass independent dataset 
 load("code/output_data/model_results/eelgrass_independent_eval.RData")
 
-# Separate into the two panels
 obs_plot <- eelgrass_sf %>%
   filter(obs == 1) %>%
   mutate(
     panel = factor(
-      "Eelgrass areal observations\n(2013–2023)",
+      "Eelgrass areal observations\n(2013-2023)",
       levels = c(
-        "Eelgrass areal observations\n(2013–2023)",
-        "Eelgrass\n10 pseudo-absence datasets")))
-
-pa_plot <- eelgrass_sf %>%
-  filter(obs == 0) %>%
-  mutate(
-    panel = factor(
-      "Eelgrass\n10 pseudo-absence datasets",
-      levels = c(
-        "Eelgrass areal observations\n(2013–2023)",
-        "Eelgrass\n10 pseudo-absence datasets")))
-
-pa_plot <- pa_plot %>%
-  slice_sample(prop = 1)
-
-pa_plot_jitter <- pa_plot %>%
-  mutate(
-    geometry = st_jitter(geometry, amount = 40)  # 40 m
+        "Eelgrass areal observations\n(2013-2023)",
+        "Eelgrass pseudo-absences\n(one dataset)"
+      )
+    ),
+    type = "Presence"
   )
 
-indep_map_eel <- ggplot() +
+pa_plot <- eelgrass_sf %>%
+  filter(obs == 0, pa_set == 1) %>%   # choose one pseudo-absence dataset
+  mutate(
+    panel = factor(
+      "Eelgrass pseudo-absences\n(one dataset)",
+      levels = c(
+        "Eelgrass areal observations\n(2013-2023)",
+        "Eelgrass pseudo-absences\n(one dataset)"
+      )
+    ),
+    type = "Pseudo-absence")
+  
+main_map <- ggplot() +
   geom_sf(
     data = coastline,
-    fill = "grey96",
+    fill = "grey95",
     colour = "grey60",
     linewidth = 0.3
   ) +
   geom_sf(
-    data = obs_plot,
-    colour = "#009E73",
-    size = 1
+    data = pa_plot,
+    aes(colour = type),
+    alpha = 0.8,
+    size = 0.5
   ) +
   geom_sf(
-    data = pa_plot_jitter,
-    aes(colour = factor(pa_set)),
-    size = 1,
-    alpha = 0.6
+    data = obs_plot,
+    aes(colour = type),
+    alpha = 0.8,
+    size = 0.5
   ) +
-  facet_wrap(~panel) +
-  scale_colour_manual(values = okabe_ito_10,
-    name = "Pseudoabsence set"
+  scale_colour_manual(
+    name = NULL,
+    breaks = c("Pseudo-absence", "Presence"),
+    values = c(
+      "Presence" = "#009E73",
+      "Pseudo-absence" = "grey40"
+    ),
+    labels = c(
+      paste0("Pseudo-absence\n(n = ", nrow(pa_plot), ")"),
+      paste0("Presence\n(n = ", nrow(obs_plot), ")")
+    )
+  ) +
+  labs(
+    title = "Eelgrass areal observations\n(2013-2023)",
+    x = NULL,
+    y = NULL
   ) +
   coord_sf(
-    xlim = c(530000, 1228000),
-    ylim = c(366000, 1101000),
+    xlim = c(510000, 1248000),
+    ylim = c(346000, 1121000),
     expand = FALSE
   ) +
   theme_bw() +
   theme(
     panel.grid = element_blank(),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold"),
-    plot.title = element_text(face = "bold", hjust = 0.5),
-    legend.position = "none"
+    legend.position = "bottom",
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 10
+    )
+    )
+  
+
+zoom_map <- ggplot() +
+  geom_sf(
+    data = coastline,
+    fill = "grey95",
+    colour = "grey60",
+    linewidth = 0.2
+  ) +
+  geom_sf(
+    data = pa_plot,
+    colour = "grey40",
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  geom_sf(
+    data = obs_plot,
+    colour = "#009E73",
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  coord_sf(
+    xlim = c(990000, 1030000),
+    ylim = c(440000, 490000),
+    expand = FALSE
+  )+
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+    axis.title = element_blank()
   )
 
+zoom_map <- zoom_map +
+  theme(
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(0, 0, 0, 0),
+    panel.border = element_rect(
+      colour = "black",
+      fill = NA,
+      linewidth = 0.6
+    )
+  )
 
-ggsave(
-  filename = "figures/independent_eel.png",
-  indep_map_eel,
-  width = 10,
-  height = 6,
-  dpi = 300,
-  bg = "white"
+zoom_box <- st_as_sfc(
+  st_bbox(
+    c(
+      xmin = 990000,
+      xmax = 1030000,
+      ymin = 440000,
+      ymax = 490000
+    ),
+    crs = st_crs(coastline)
+  )
 )
+
+zoom_box <- st_sf(geometry = zoom_box)
+
+main_map_box <- main_map +
+  geom_rect(
+    aes(
+      xmin = 990000,
+      xmax = 1030000,
+      ymin = 440000,
+      ymax = 490000
+    ),
+    inherit.aes = FALSE,
+    fill = NA,
+    colour = "black",
+    linewidth = 1
+  )
+
+# eel_plot <- main_map_box +
+#   inset_element(
+#     zoom_map,
+#     left = 0.60,
+#     bottom = 0.55,
+#     right = 0.98,
+#     top = 0.98
+#   )
 
 
 # make plots of surfgrass independent dataset 
 load("code/output_data/model_results/surfgrass_independent_eval.RData")
 
-# Separate into the two panels
 obs_plot_surf <- surfgrass_sf %>%
   filter(obs == 1) %>%
   mutate(
     panel = factor(
-      "Surfgrass areal observations\n(2013–2024)",
+      "Surfgrass areal observations\n(2013-2024)",
       levels = c(
-        "Surfgrass areal observations\n(2013–2024)",
-        "Surfgrass\n10 pseudo-absence datasets")))
-
-pa_plot_surf <- surfgrass_sf %>%
-  filter(obs == 0) %>%
-  mutate(
-    panel = factor(
-      "Surfgrass\n10 pseudo-absence datasets",
-      levels = c(
-        "Surfgrass areal observations\n(2013–2023)",
-        "Surfgrass\n10 pseudo-absence datasets")))
-
-pa_plot_surf <- pa_plot_surf %>%
-  slice_sample(prop = 1)
-
-pa_plot_jitter_surf <- pa_plot_surf %>%
-  mutate(
-    geometry = st_jitter(geometry, amount = 40)  # 40 m
+        "Surfgrass areal observations\n(2013-2024)",
+        "Surfgrass pseudo-absences\n(one dataset)"
+      )
+    ),
+    type = "Presence"
   )
 
-indep_map_surf <- ggplot() +
+pa_plot_surf <- surfgrass_sf %>%
+  filter(obs == 0, pa_set == 1) %>%   # choose one pseudo-absence dataset
+  mutate(
+    panel = factor(
+      "Surfgrass pseudo-absences\n(one dataset)",
+      levels = c(
+        "Surfgrass areal observations\n(2013-2024)",
+        "Surfgrass pseudo-absences\n(one dataset)"
+      )
+    ),
+    type = "Pseudo-absence")
+
+main_map_surf <- ggplot() +
   geom_sf(
     data = coastline,
-    fill = "grey96",
+    fill = "grey95",
     colour = "grey60",
     linewidth = 0.3
   ) +
   geom_sf(
-    data = obs_plot_surf,
-    colour = "#B22222",
-    size = 1
+    data = pa_plot_surf,
+    aes(colour = type),
+    alpha = 0.8,
+    size = 0.5
   ) +
   geom_sf(
-    data = pa_plot_jitter_surf,
-    aes(colour = factor(pa_set)),
-    size = 1,
-    alpha = 0.6
+    data = obs_plot_surf,
+    aes(colour = type),
+    alpha = 0.8,
+    size = 0.5
   ) +
-  facet_wrap(~panel) +
-  scale_colour_manual(values = okabe_ito_10,
-                      name = "Pseudoabsence set"
+  scale_colour_manual(
+    name = NULL,
+    breaks = c("Pseudo-absence", "Presence"),
+    values = c(
+      "Presence" = "#D55E00",
+      "Pseudo-absence" = "grey40"
+    ),
+    labels = c(
+      paste0("Pseudo-absence\n(n = ", nrow(pa_plot_surf), ")"),
+      paste0("Presence\n(n = ", nrow(obs_plot_surf), ")")
+    )
+  ) +
+  labs(
+    title = "Surfgrass areal observations\n(2013-2024)",
+    x = NULL,
+    y = NULL
   ) +
   coord_sf(
-    xlim = c(530000, 1228000),
-    ylim = c(366000, 1101000),
+    xlim = c(510000, 1248000),
+    ylim = c(346000, 1121000),
     expand = FALSE
   ) +
   theme_bw() +
   theme(
     panel.grid = element_blank(),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold"),
-    plot.title = element_text(face = "bold", hjust = 0.5),
-    legend.position = "none"
+    legend.position = "bottom",
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 10
+    )
   )
 
+zoom_map_surf <- ggplot() +
+  geom_sf(
+    data = coastline,
+    fill = "grey95",
+    colour = "grey60",
+    linewidth = 0.2
+  ) +
+  geom_sf(
+    data = pa_plot_surf,
+    colour = "grey40",
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  geom_sf(
+    data = obs_plot_surf,
+    colour = "#D55E00",
+    alpha = 0.8,
+    size = 0.5
+  ) +
+  coord_sf(
+    xlim = c(528000, 568000),
+    ylim = c(1003000, 1053000),
+    expand = FALSE
+  )+
+  theme_bw() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text = element_blank(),
+    axis.ticks = element_blank(),
+    axis.title = element_blank()
+  )
 
-ggsave(
-  filename = "figures/independent_surf.png",
-  indep_map_surf,
-  width = 10,
-  height = 6,
-  dpi = 300,
-  bg = "white"
+zoom_map_surf <- zoom_map_surf +
+  theme(
+    panel.background = element_rect(fill = "white", colour = NA),
+    plot.background = element_rect(fill = "white", colour = NA),
+    plot.margin = margin(0, 0, 0, 0),
+    panel.border = element_rect(
+      colour = "black",
+      fill = NA,
+      linewidth = 0.6
+    )
+  )
+
+zoom_box_surf <- st_as_sfc(
+  st_bbox(
+    c(
+      xmin = 528000,
+      xmax = 568000,
+      ymin = 1003000,
+      ymax = 1053000
+    ),
+    crs = st_crs(coastline)
+  )
 )
 
-surfgrass_sf %>%
-  summarise(n_presences = sum(obs == 1, na.rm = TRUE))
-eelgrass_sf %>%
-  summarise(n_presences = sum(obs == 1, na.rm = TRUE))
+zoom_box_surf <- st_sf(geometry = zoom_box_surf)
 
-surfgrass_sf %>%
-  count(pa_set, .drop = FALSE)
+main_map_box_surf <- main_map_surf +
+  geom_rect(
+    aes(
+      xmin = 528000,
+      xmax = 568000,
+      ymin = 1003000,
+      ymax = 1053000
+    ),
+    inherit.aes = FALSE,
+    fill = NA,
+    colour = "black",
+    linewidth = 1
+  )
 
-eelgrass_sf %>%
-  count(pa_set, .drop = FALSE)
+# surf_plot <- main_map_box_surf +
+#   theme(
+#     axis.text.y = element_blank(),
+#     axis.ticks.y = element_blank()
+#   ) +
+#   inset_element(
+#     zoom_map_surf,
+#     left = 0.60,
+#     bottom = 0.55,
+#     right = 0.98,
+#     top = 0.98
+#   )
 
 
 # make plot of field validation
@@ -363,26 +792,13 @@ validation_sf <- validation_sf %>%
 validation_sf <- validation_sf %>%
   filter(!HKey %in% c(74, 84, 85, 161))
 
-training_plot <- spatialised_sf %>%
-  mutate(
-    panel = "SDM training dataset\nwith targeted validation sites",
-    plot_group = "Training"
-  )
-
-validation_overlay <- validation_sf %>%
-  mutate(
-    panel = "SDM training dataset\nwith targeted validation sites",
-    plot_group = "Validation"
-  )
-
-
 validation_class <- validation_sf %>%
   mutate(
     habitat = case_when(
-      ZM == 1 & PH == 1 ~ "Both",
+      ZM == 1 & PH == 1 ~ "Co-occur",
       ZM == 1 ~ "Eelgrass",
       PH == 1 ~ "Surfgrass",
-      TRUE ~ "Neither"
+      TRUE ~ "Absence"
     ),
     panel = "Targeted validation sites\nby observed taxa"
   ) %>%
@@ -390,120 +806,159 @@ validation_class <- validation_sf %>%
     habitat = factor(
       habitat,
       levels = c(
-        "Neither",
+        "Absence",
+        "Co-occur",
         "Eelgrass",
-        "Surfgrass",
-        "Both"
+        "Surfgrass"
       )
     )
   ) %>%
   arrange(habitat)
 
-p1 <- ggplot() +
+hab_labels_val <- validation_class |>
+  st_drop_geometry() |>
+  count(habitat) |>
+  mutate(
+    label = paste0(habitat, "\n(n = ", n, ")")
+  ) |>
+  with(setNames(label, habitat))
+
+target <- ggplot() +
   geom_sf(
     data = coastline,
-    fill = "grey96",
+    fill = "grey95",
     colour = "grey60",
     linewidth = 0.3
   ) +
   geom_sf(
-    data = training_plot,
-    aes(colour = "Training data"),
-    size = 1
-  ) +
-  geom_sf(
-    data = validation_overlay,
-    aes(colour = "Targeted sites"),
-    size = 1
-  ) +
-  scale_colour_manual(
-    values = c(
-      "Training data" = "grey75",
-      "Targeted sites" = "#0072B2"
-    ),
-    name = NULL
-  ) +
-  facet_wrap(~panel) +
-  coord_sf(
-    xlim = c(530000, 1228000),
-    ylim = c(366000, 1101000),
-    expand = FALSE
-  ) +
-  theme_bw() +
-  theme(
-    panel.grid = element_blank(),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold"),
-    legend.position = c(0.82, 0.82),
-    legend.background = element_rect(fill = "transparent", colour = NA),
-    legend.key = element_rect(fill = "transparent", colour = NA)
-  )
-
-
-# -------------------------------
-# Plot 2: Validation classifications
-# -------------------------------
-
-p2 <- ggplot() +
-  geom_sf(
-    data = coastline,
-    fill = "grey96",
-    colour = "grey60",
-    linewidth = 0.3
-  ) +
-  geom_sf(
-    data = validation_class,
+    data = filter(validation_class, habitat == "Absence"),
     aes(colour = habitat),
-    size = 1
+    alpha = 0.8,
+    size = 1.5
   ) +
-  facet_wrap(~panel) +
+  geom_sf(
+    data = filter(validation_class, habitat == "Surfgrass"),
+    aes(colour = habitat),
+    alpha = 0.8,
+    size = 1.5
+  ) +
+  geom_sf(
+    data = filter(validation_class, habitat == "Eelgrass"),
+    aes(colour = habitat),
+    alpha = 0.8,
+    size = 1.5
+  ) +
+  geom_sf(
+    data = filter(validation_class, habitat == "Co-occur"),
+    aes(colour = habitat),
+    alpha = 1,
+    size = 1.5
+  ) + 
   scale_colour_manual(
+    name = NULL,
+    breaks = c(
+      "Absence",
+      "Co-occur",
+      "Eelgrass",
+      "Surfgrass"
+    ),
     values = c(
       "Eelgrass" = "#009E73",
       "Surfgrass" = "#D55E00",
-      "Both" = "#882255",
-      "Neither" = "grey40"
+      "Co-occur" = "#882255",
+      "Absence" = "grey40"
     ),
-    name = NULL
-  ) +
+    labels = hab_labels_val,
+    ) +
   coord_sf(
-    xlim = c(530000, 1228000),
-    ylim = c(366000, 1101000),
+    xlim = c(510000, 1248000),
+    ylim = c(346000, 1121000),
     expand = FALSE
+  ) +
+  labs(
+    title = "Targeted validation sites (2025)",
+    x = NULL,
+    y = NULL
   ) +
   theme_bw() +
   theme(
     panel.grid = element_blank(),
-    strip.background = element_blank(),
-    strip.text = element_text(face = "bold"),
-    legend.position = c(0.82, 0.82),   
-    legend.background = element_rect(fill = "transparent", colour = NA),
-    legend.key = element_rect(fill = "transparent", colour = NA)
+    plot.title = element_text(face = "bold", hjust = 0.5, size = 10),
+    legend.position = "bottom"
   )
 
-p2 <- p2 +
+
+eel_plot <- ggdraw() +
+  draw_plot(main_map_box) +
+  draw_plot(
+    zoom_map,
+    x = 0.64,
+    y = 0.54,
+    width = 0.33,
+    height = 0.38
+  )  +
+  draw_label(
+    "A",
+    x = 0.02,
+    y = 0.98,
+    hjust = 0,
+    vjust = 1,
+    fontface = "bold",
+    size = 12
+  )
+
+surf_plot <- ggdraw() +
+  draw_plot(main_map_box_surf) +
+  draw_plot(
+    zoom_map_surf,
+    x = 0.64,
+    y = 0.54,
+    width = 0.33,
+    height = 0.38
+  ) +
+  draw_label(
+    "B",
+    x = 0.02,
+    y = 0.98,
+    hjust = 0,
+    vjust = 1,
+    fontface = "bold",
+    size = 12
+  )
+
+com <- eel_plot | surf_plot
+
+com +
+  plot_layout(
+    widths = c(1, 1),
+    heights = c(1, 1)
+  ) &
   theme(
-    axis.text.y = element_blank(),
-    axis.ticks.y = element_blank(),
-    axis.title.y = element_blank(),
-    plot.margin = margin(5.5, 5.5, 5.5, 0)
+    panel.spacing = unit(0.5, "lines")
   )
-
-# Combine panels
-validation_map <- p1 + p2 +
-  plot_layout(widths = c(1, 1))
-
-
-validation_map
 
 ggsave(
-  filename = "figures/targeted.png",
-  validation_map,
-  width = 10,
-  height = 6,
+  filename = "./figures/Figure_IndependentValidation.png",
+  plot = com,
+  # width = 250,
+  # height = 100,
+  units = "mm",
   dpi = 300,
   bg = "white"
 )
+
+
+ggsave(
+  filename = "./figures/Figure_TargetValidation.png",
+  plot = target,
+  # width = 250,
+  # height = 100,
+  units = "mm",
+  dpi = 300,
+  bg = "white"
+)
+
+
 
 
 
@@ -564,14 +1019,22 @@ xgb_varimp_nep_eelgrass <- xgb_varimp_nep_eelgrass %>%
          relimp = RelImportance) %>%
   mutate(model = "XGBoost_nep")
 
-eelgrass_relimp <- rbind(glmm_varimp_bccm_eelgrass, glmmspatial_varimp_bccm_eelgrass, glmm_varimp_nep_eelgrass, glmmspatial_varimp_nep_eelgrass,
-                         gbm_varimp_bccm_eelgrass, gbm_varimp_nep_eelgrass, xgb_varimp_bccm_eelgrass, xgb_varimp_nep_eelgrass)
+# now don't want bccm in main figure
+eelgrass_relimp <- rbind(glmm_varimp_nep_eelgrass, glmmspatial_varimp_nep_eelgrass,
+                         gbm_varimp_nep_eelgrass,  xgb_varimp_nep_eelgrass)
+#eelgrass_relimp <- rbind(glmm_varimp_bccm_eelgrass, glmmspatial_varimp_bccm_eelgrass, glmm_varimp_nep_eelgrass, glmmspatial_varimp_nep_eelgrass,
+#gbm_varimp_bccm_eelgrass, gbm_varimp_nep_eelgrass, xgb_varimp_bccm_eelgrass, xgb_varimp_nep_eelgrass)
 
 
 library(viridis)
+# eelgrass_relimp$model <- factor(
+#   eelgrass_relimp$model,
+#   levels = c("GLM_bccm", "GLMM_bccm", "GBM_bccm", "XGBoost_bccm", "GLM_nep",  "GLMM_nep", "GBM_nep", "XGBoost_nep")   
+# )
 eelgrass_relimp$model <- factor(
   eelgrass_relimp$model,
-  levels = c("GLM_bccm", "GLMM_bccm", "GBM_bccm", "XGBoost_bccm", "GLM_nep",  "GLMM_nep", "GBM_nep", "XGBoost_nep")   
+  levels = c("GLM_nep", "GLMM_nep", "GBM_nep", "XGBoost_nep"),
+  labels = c("GLM", "GLMM", "GBM", "XGBoost")
 )
 
 eelgrass_relimp <- eelgrass_relimp %>%
@@ -678,14 +1141,16 @@ xgb_varimp_nep_surfgrass <- xgb_varimp_nep_surfgrass %>%
   mutate(model = "XGBoost_nep")
 
 
-surfgrass_relimp <- rbind(glmm_varimp_bccm_surfgrass, glmmspatial_varimp_bccm_surfgrass, glmm_varimp_nep_surfgrass, glmmspatial_varimp_nep_surfgrass,
-                         gbm_varimp_bccm_surfgrass, gbm_varimp_nep_surfgrass, xgb_varimp_bccm_surfgrass, xgb_varimp_nep_surfgrass)
+surfgrass_relimp <- rbind(glmm_varimp_nep_surfgrass, glmmspatial_varimp_nep_surfgrass,
+                         gbm_varimp_nep_surfgrass, xgb_varimp_nep_surfgrass)
+# surfgrass_relimp <- rbind(glmm_varimp_bccm_surfgrass, glmmspatial_varimp_bccm_surfgrass, glmm_varimp_nep_surfgrass, glmmspatial_varimp_nep_surfgrass,
+#                           gbm_varimp_bccm_surfgrass, gbm_varimp_nep_surfgrass, xgb_varimp_bccm_surfgrass, xgb_varimp_nep_surfgrass)
 
 
-library(viridis)
 surfgrass_relimp$model <- factor(
   surfgrass_relimp$model,
-  levels = c("GLM_bccm", "GLMM_bccm", "GBM_bccm", "XGBoost_bccm", "GLM_nep",  "GLMM_nep", "GBM_nep", "XGBoost_nep")    
+  levels = c("GLM_nep",  "GLMM_nep", "GBM_nep", "XGBoost_nep"),
+  labels = c("GLM", "GLMM", "GBM", "XGBoost")    
 )
 
 surfgrass_relimp <- surfgrass_relimp %>%
@@ -761,7 +1226,7 @@ relimp<- (eelrelimp / surfrelimp) +
     plot.tag = element_text(size = 12, face = "bold")
   )
 relimp
-ggsave("figures/figure_relimp.png", plot = relimp, width = 8, height = 6, dpi = 300)
+ggsave("figures/figure_relimp_nep.png", plot = relimp, width = 8, height = 6, dpi = 300)
 
 
 
@@ -1101,7 +1566,7 @@ plot_dat <- plot_dat %>%
     ),
     Algorithm = factor(
       Algorithm,
-      levels = c("Highest performing","Lowest performing")
+      levels = c("Highest performing", "Lowest performing")
     )
   )
 
@@ -1184,7 +1649,13 @@ eelgrass <- ggplot(plot_dat,
     linewidth = 0.5
   ) +
   facet_grid(
-    Algorithm ~ Dataset
+    Algorithm ~ Dataset,
+    labeller = labeller(
+      Algorithm = c(
+        "Highest performing" = "Highest performing\nXGBoost",
+        "Lowest performing" = "Lowest performing\nGBM"
+      )
+    )
   ) +
   geom_text(
     data = n_labels,
@@ -1352,7 +1823,7 @@ eelgrass <- ggplot(plot_dat,
       ),
       Algorithm = factor(
         Algorithm,
-        levels = c("Highest performing","Lowest performing")
+        levels = c("Highest performing", "Lowest performing")
       )
     )
   
@@ -1437,7 +1908,13 @@ eelgrass <- ggplot(plot_dat,
       linewidth = 0.5
     ) +
     facet_grid(
-      Algorithm ~ Dataset
+      Algorithm ~ Dataset,
+      labeller = labeller(
+        Algorithm = c(
+          "Highest performing" = "Highest performing\nXGBoost",
+          "Lowest performing" = "Lowest performing\nGBM"
+        )
+      )
     ) +
     geom_text(
       data = n_labels_surf,

@@ -721,7 +721,6 @@ threshold_bccm_spatial <- get_optimal_threshold(oof_bccm_spatial$obs, oof_bccm_s
 
 eval_cv_bccm_spatial <- evalStats(folds = 1:numFolds, m = m_s_2, CV = cv_list_seagrass$cv, response_col = "presence", fixed_threshold = threshold_bccm_spatial)
 
-
 # nep model no spatial
 m_s_3 <- sdmTMB_cv(formula = presence ~ s(depth_stnd, k = 4) + rei_sqrt_stnd + substrate + tidal_sqrt_stnd +  
                      airtempcv_stnd + prmean_stnd + rsdsmin_stnd + #chelsa variables
@@ -735,7 +734,6 @@ threshold_nep_nospatial <- get_optimal_threshold(oof_nep_nospatial$obs, oof_nep_
 
 eval_cv_nep_nospatial <- evalStats(folds = 1:numFolds, m = m_s_3, CV = cv_list_seagrass$cv, response_col = "presence", fixed_threshold = threshold_nep_nospatial)
 
-
 # nep model spatial 
 m_s_4 <- sdmTMB_cv(formula = presence ~ s(depth_stnd, k = 4) + rei_sqrt_stnd + substrate + tidal_sqrt_stnd +  
                      airtempcv_stnd + prmean_stnd + rsdsmin_stnd + #chelsa variables
@@ -748,7 +746,6 @@ oof_nep_spatial <- get_oof_predictions(m_s_4, cv_list_seagrass$cv, "presence")
 threshold_nep_spatial <- get_optimal_threshold(oof_nep_spatial$obs, oof_nep_spatial$pred)
 
 eval_cv_nep_spatial <- evalStats(folds = 1:numFolds, m = m_s_4, CV = cv_list_seagrass$cv, response_col = "presence", fixed_threshold = threshold_nep_spatial)
-
 
 # cv stats from all best models and save
 eval_cv_list_surfgrass <- list(eval_cv_bccm_nospatial, eval_cv_bccm_spatial, eval_cv_nep_nospatial, eval_cv_nep_spatial)
