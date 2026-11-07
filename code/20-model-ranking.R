@@ -28,6 +28,7 @@ library(tidyr)
 library(ggplot2)
 library(tibble)
 library(tidyverse)
+library(ggh4x)
 
 
 # # ---------- Percentile rank functions ----------
@@ -912,8 +913,256 @@ metric_plot_nep <- ggplot(
 
 metric_plot_nep
 
+### make eelgrass plot for presentation
+
+# Filter to eelgrass and the three metrics
+plot_df_eelgrass <- plot_df_all |>
+  dplyr::filter(
+    Species == "Eelgrass",
+    Metric %in% c(
+      "Area Under the Curve (AUC)",
+      "Sensitivity",
+      "Specificity"
+    )
+  ) |>
+  dplyr::mutate(
+    Metric = factor(
+      Metric,
+      levels = c(
+        "Area Under the Curve (AUC)",
+        "Sensitivity",
+        "Specificity"
+      )
+    )
+  )
 
 
+# Version 1: Spatial
+plot_spatial <- plot_df_eelgrass |>
+  dplyr::filter(Validation == "Spatial")
+
+
+# Version 2: Spatial + Temporal
+plot_spatial_temporal <- plot_df_eelgrass |>
+  dplyr::filter(
+    Validation %in% c("Spatial", "Temporal")
+  )
+
+
+# Version 3: Add Independent
+plot_with_independent <- plot_df_eelgrass |>
+  dplyr::filter(
+    Validation %in% c(
+      "Spatial", "Temporal", "Independent"
+    )
+  )
+
+
+# Version 4: Add Targeted
+plot_all_validation <- plot_df_eelgrass |>
+  dplyr::filter(
+    Validation %in% c(
+      "Spatial", "Temporal", "Independent", "Targeted"
+    )
+  )
+
+
+# Function to create consistent plots
+
+
+
+make_metric_plot <- function(data) {
+  
+  data <- data |>
+    dplyr::mutate(
+      Metric = factor(
+        as.character(Metric),
+        levels = c(
+          "Area Under the Curve (AUC)",
+          "Sensitivity",
+          "Specificity"
+        )
+      )
+    )
+  
+  ggplot(
+    data,
+    aes(
+      x = Value,
+      y = ModelFamily,
+      colour = Validation,
+      group = Validation
+    )
+  ) +
+    geom_errorbar(
+      aes(xmin = xmin, xmax = xmax),
+      orientation = "y",
+      width = 0,
+      linewidth = 1,
+      alpha = 0.8
+    ) +
+    geom_point(
+      aes(fill = Validation),
+      shape = 21,
+      colour = "black",
+      size = 4,
+      stroke = 0.7,
+      alpha = 0.75
+    ) +
+    scale_fill_manual(
+      name = "Validation",
+      values = validation_cols,
+      breaks = c(
+        "Spatial", "Temporal", "Independent", "Targeted"
+      ),
+      drop = FALSE
+    ) +
+    facet_wrap(
+      ~Metric,
+      ncol = 3,
+      scales = "free_x"
+    ) +
+    ggh4x::facetted_pos_scales(
+      x = list(
+        Metric == "Area Under the Curve (AUC)" ~
+          scale_x_continuous(
+            limits = c(0.5, 1),
+            breaks = seq(0.5, 1, by = 0.1),
+            labels = function(x) {
+              ifelse(
+                x == 0 | x == 1,
+                as.character(as.integer(x)),
+                sprintf("%.1f", x)
+              )
+            },
+            expand = c(0, 0)
+          ),
+        
+        Metric == "Sensitivity" ~
+          scale_x_continuous(
+            limits = c(0, 1),
+            breaks = seq(0, 1, by = 0.2),
+            labels = function(x) {
+              ifelse(
+                x == 0 | x == 1,
+                as.character(as.integer(x)),
+                sprintf("%.1f", x)
+              )
+            },
+            expand = c(0, 0)
+          ),
+        
+        Metric == "Specificity" ~
+          scale_x_continuous(
+            limits = c(0, 1),
+            breaks = seq(0, 1, by = 0.2),
+            labels = function(x) {
+              ifelse(
+                x == 0 | x == 1,
+                as.character(as.integer(x)),
+                sprintf("%.1f", x)
+              )
+            },
+            expand = c(0, 0)
+          )
+      )
+    ) +
+    scale_colour_manual(
+      values = validation_cols,
+      breaks = c(
+        "Spatial", "Temporal", "Independent", "Targeted"
+      ),
+      drop = FALSE,
+      guide = "none"
+    ) +
+    labs(
+      title = NULL,
+      x = "Metric value",
+      y = "Model class"
+    ) +
+    theme_bw(base_size = 14) +
+    theme(
+      strip.background = element_blank(),
+      strip.text = element_text(
+        face = "bold",
+        size = 12
+      ),
+      panel.grid = element_blank(),
+      axis.text.y = element_text(size = 12),
+      legend.position = "bottom",
+      legend.title = element_text(face = "bold"),
+      legend.box = "horizontal",
+      panel.spacing.x = grid::unit(0.5, "cm"),
+      panel.spacing.y = grid::unit(0.15, "cm")
+    ) +
+    guides(
+      fill = guide_legend(
+        nrow = 1,
+        byrow = TRUE,
+        override.aes = list(
+          shape = 21,
+          colour = "black",
+          alpha = 1,
+          size = 4,
+          stroke = 0.7
+        )
+      )
+    )
+}
+
+
+
+
+# Generate all four presentation versions
+metric_plot_v1 <- make_metric_plot(plot_spatial)
+
+metric_plot_v2 <- make_metric_plot(plot_spatial_temporal)
+
+metric_plot_v3 <- make_metric_plot(plot_with_independent)
+
+metric_plot_v4 <- make_metric_plot(plot_all_validation)
+
+
+# Display each version
+metric_plot_v1
+metric_plot_v2
+metric_plot_v3
+metric_plot_v4
+
+ggsave(
+  "./figures/eelgrass_metrics_presentationv1.png",
+  metric_plot_v1,
+  width = 12,
+  height = 4.5,
+  units = "in",
+  dpi = 300
+)
+
+ggsave(
+  "./figures/eelgrass_metrics_presentationv2.png",
+  metric_plot_v2,
+  width = 12,
+  height = 4.5,
+  units = "in",
+  dpi = 300
+)
+
+ggsave(
+  "./figures/eelgrass_metrics_presentationv3.png",
+  metric_plot_v3,
+  width = 12,
+  height = 4.5,
+  units = "in",
+  dpi = 300
+)
+ggsave(
+  "./figures/eelgrass_metrics_presentationv4.png",
+  metric_plot_v4,
+  width = 12,
+  height = 4.5,
+  units = "in",
+  dpi = 300
+)
 
 
 # Heat map

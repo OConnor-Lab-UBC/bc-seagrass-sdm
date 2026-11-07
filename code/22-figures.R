@@ -27,7 +27,7 @@ library(purrr)
 library(tibble)
 library(stringr)
 library(tidyterra)
-
+library(cowplot)
 
 #functions
 source("code/modelling-functions.R")
@@ -160,7 +160,7 @@ spatial_fold_eelgrass <- ggplot() +
     expand = FALSE
   ) +
   labs(
-    title = "Eelgrass dataset (1993-2023)\nTen spatial folds",
+    title = "Eelgrass (1993-2023)",
     x = NULL,
     y = NULL
   ) +
@@ -168,10 +168,17 @@ spatial_fold_eelgrass <- ggplot() +
   theme(
     panel.grid = element_blank(),
     plot.title = element_text(
-      hjust = 0.5,
       face = "bold",
-      size = 10
+      hjust = 0.5,
+      size = 8
     ),
+    axis.text = element_text(size = 8),
+    axis.title = element_text(size = 8),
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8),
+    legend.key.size = unit(0.3, "cm"),
+    legend.spacing.x = unit(0.1, "cm"),
+    legend.margin = margin(0, 0, 0, 0),
     legend.position = "bottom"
   )
 
@@ -223,7 +230,7 @@ spatial_fold_surfgrass <- ggplot() +
     expand = FALSE
   )+
   labs(
-    title = "Surfgrass dataset (1993-2023)\nTen spatial folds",
+    title = "Surfgrass (1993-2023)",
     x = NULL,
     y = NULL
   ) +
@@ -231,10 +238,17 @@ spatial_fold_surfgrass <- ggplot() +
   theme(
     panel.grid = element_blank(),
     plot.title = element_text(
-      hjust = 0.5,
       face = "bold",
-      size = 10
+      hjust = 0.5,
+      size = 8
     ),
+    axis.text = element_text(size = 8),
+    axis.title = element_text(size = 8),
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8),
+    legend.key.size = unit(0.3, "cm"),
+    legend.spacing.x = unit(0.1, "cm"),
+    legend.margin = margin(0, 0, 0, 0),
     legend.position = "bottom"
   )
 
@@ -327,14 +341,25 @@ train_plot <- ggplot() +
     expand = FALSE
   ) +
   labs(
-    title = "Temporal training dataset\n(1993-2009)",
+    title = "Temporal training \n(1993-2009)",
     x = NULL,
     y = NULL
   ) +
   theme_bw() +
   theme(
     panel.grid = element_blank(),
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 10),
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5,
+      size = 8
+    ),
+    axis.text = element_text(size = 8),
+    axis.title = element_text(size = 8),
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8),
+    legend.key.size = unit(0.3, "cm"),
+    legend.spacing.x = unit(0.1, "cm"),
+    legend.margin = margin(0, 0, 0, 0),
     legend.position = "bottom"
   )
   
@@ -389,14 +414,25 @@ train_plot <- ggplot() +
       expand = FALSE
     ) +
     labs(
-      title = "Temporal testing dataset\n(2013-2023)",
+      title = "Temporal testing \n(2013-2023)",
       x = NULL,
       y = NULL
     ) +
     theme_bw() +
     theme(
       panel.grid = element_blank(),
-      plot.title = element_text(face = "bold", hjust = 0.5, size = 10),
+      plot.title = element_text(
+        face = "bold",
+        hjust = 0.5,
+        size = 8
+      ),
+      axis.text = element_text(size = 8),
+      axis.title = element_text(size = 8),
+      legend.text = element_text(size = 8),
+      legend.title = element_text(size = 8),
+      legend.key.size = unit(0.3, "cm"),
+      legend.spacing.x = unit(0.1, "cm"),
+      legend.margin = margin(0, 0, 0, 0),
       legend.position = "bottom"
     )
   
@@ -427,8 +463,7 @@ train_plot <- ggplot() +
   
   combined_plot <-
     (spatial_fold_eelgrass | spatial_fold_surfgrass) /
-    (train_plot | test_plot) +
-    plot_annotation(tag_levels = "A")
+    (train_plot | test_plot) 
   
   
   
@@ -453,7 +488,18 @@ train_plot <- ggplot() +
     bg = "white"
   )
   
+  ggsave(
+    filename = "./figures/Figure_SpatialTemporalDatasets.pdf",
+    plot = combined_plot,
+    width = 180,
+    height = 145,
+    units = "mm",
+    device = cairo_pdf,
+    bg = "white"
+  )
 
+  
+  
 # make plots of eelgrass independent dataset 
 load("code/output_data/model_results/eelgrass_independent_eval.RData")
 
@@ -524,15 +570,33 @@ main_map <- ggplot() +
     expand = FALSE
   ) +
   theme_bw() +
-  theme(
-    panel.grid = element_blank(),
-    legend.position = "bottom",
-    plot.title = element_text(
-      hjust = 0.5,
-      face = "bold",
-      size = 10
+  # theme(
+  #   panel.grid = element_blank(),
+  #   legend.position = "bottom",
+  #   plot.title = element_text(
+  #     hjust = 0.5,
+  #     face = "bold",
+  #     size = 10
+  #   )
+    theme(
+      panel.grid = element_blank(),
+      plot.margin = margin(0, 0, 0, 0),
+      plot.title = element_text(
+        face = "bold",
+        hjust = 0.5,
+        size = 8
+      ),
+      axis.text = element_text(size = 8),
+      axis.title = element_text(size = 8),
+      legend.text = element_text(size = 8),
+      legend.title = element_text(size = 8),
+      legend.key.size = unit(0.3, "cm"),
+      legend.spacing.x = unit(0.1, "cm"),
+      legend.margin = margin(0, 0, 0, 0),
+      legend.position = "bottom",
+      legend.box.margin = margin(0, 0, 0, 0)
     )
-    )
+    
   
 
 zoom_map <- ggplot() +
@@ -687,15 +751,33 @@ main_map_surf <- ggplot() +
     expand = FALSE
   ) +
   theme_bw() +
-  theme(
-    panel.grid = element_blank(),
-    legend.position = "bottom",
-    plot.title = element_text(
-      hjust = 0.5,
-      face = "bold",
-      size = 10
+  # theme(
+  #   panel.grid = element_blank(),
+  #   legend.position = "bottom",
+  #   plot.title = element_text(
+  #     hjust = 0.5,
+  #     face = "bold",
+  #     size = 10
+  #   )
+    theme(
+      panel.grid = element_blank(),
+      plot.margin = margin(0, 0, 0, 0),
+      plot.title = element_text(
+        face = "bold",
+        hjust = 0.5,
+        size = 8
+      ),
+      axis.text = element_text(size = 8),
+      axis.title = element_text(size = 8),
+      legend.text = element_text(size = 8),
+      legend.title = element_text(size = 8),
+      legend.key.size = unit(0.3, "cm"),
+      legend.spacing.x = unit(0.1, "cm"),
+      legend.margin = margin(0, 0, 0, 0),
+      legend.position = "bottom",
+      legend.box.margin = margin(0, 0, 0, 0)
     )
-  )
+  
 
 zoom_map_surf <- ggplot() +
   geom_sf(
@@ -782,6 +864,66 @@ main_map_box_surf <- main_map_surf +
 #     top = 0.98
 #   )
 
+
+eel_plot <- ggdraw() +
+  draw_plot(main_map_box) +
+  draw_plot(
+    zoom_map,
+    x = 0.585,
+    y = 0.545,
+    width = 0.30,
+    height = 0.34
+  )  
+
+surf_plot <- ggdraw() +
+  draw_plot(main_map_box_surf) +
+  draw_plot(
+    zoom_map_surf,
+    x = 0.585,
+    y = 0.545,
+    width = 0.30,
+    height = 0.34
+  ) 
+  
+
+com <- eel_plot | surf_plot
+
+com +
+  plot_layout(
+    widths = c(1, 1) #,
+    #heights = c(1, 1)
+  ) &
+  theme(
+    panel.spacing = unit(0.5, "lines")
+  )
+
+com <- plot_grid(
+  eel_plot,
+  surf_plot,
+  ncol = 2,
+  align = "h",
+  rel_widths = c(1, 1)
+)
+
+ggsave(
+  filename = "./figures/Figure_IndependentValidation.png",
+  plot = com,
+  # width = 250,
+  # height = 100,
+  units = "mm",
+  dpi = 300,
+  bg = "white"
+)
+
+ggsave(
+  filename = "./figures/Figure_IndependentValidation.pdf",
+  plot = com,
+  width = 180,
+  height = 90,
+  units = "mm",
+  device = cairo_pdf,
+  bg = "white"
+)
 
 # make plot of field validation
 load("code/output_data/field_validation/validation_dataset.RData")
@@ -883,69 +1025,22 @@ target <- ggplot() +
   theme_bw() +
   theme(
     panel.grid = element_blank(),
-    plot.title = element_text(face = "bold", hjust = 0.5, size = 10),
+    plot.title = element_text(
+      face = "bold",
+      hjust = 0.5,
+      size = 8
+    ),
+    axis.text = element_text(size = 8),
+    axis.title = element_text(size = 8),
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8),
+    legend.key.size = unit(0.3, "cm"),
+    legend.spacing.x = unit(0.1, "cm"),
+    legend.margin = margin(0, 0, 0, 0),
     legend.position = "bottom"
   )
 
 
-eel_plot <- ggdraw() +
-  draw_plot(main_map_box) +
-  draw_plot(
-    zoom_map,
-    x = 0.64,
-    y = 0.54,
-    width = 0.33,
-    height = 0.38
-  )  +
-  draw_label(
-    "A",
-    x = 0.02,
-    y = 0.98,
-    hjust = 0,
-    vjust = 1,
-    fontface = "bold",
-    size = 12
-  )
-
-surf_plot <- ggdraw() +
-  draw_plot(main_map_box_surf) +
-  draw_plot(
-    zoom_map_surf,
-    x = 0.64,
-    y = 0.54,
-    width = 0.33,
-    height = 0.38
-  ) +
-  draw_label(
-    "B",
-    x = 0.02,
-    y = 0.98,
-    hjust = 0,
-    vjust = 1,
-    fontface = "bold",
-    size = 12
-  )
-
-com <- eel_plot | surf_plot
-
-com +
-  plot_layout(
-    widths = c(1, 1),
-    heights = c(1, 1)
-  ) &
-  theme(
-    panel.spacing = unit(0.5, "lines")
-  )
-
-ggsave(
-  filename = "./figures/Figure_IndependentValidation.png",
-  plot = com,
-  # width = 250,
-  # height = 100,
-  units = "mm",
-  dpi = 300,
-  bg = "white"
-)
 
 
 ggsave(
@@ -959,6 +1054,15 @@ ggsave(
 )
 
 
+ggsave(
+  filename = "./figures/Figure_TargetValidation.pdf",
+  plot = target,
+  width = 85,
+  height = 75,
+  units = "mm",
+  device = cairo_pdf,
+  bg = "white"
+)
 
 
 
@@ -1062,8 +1166,17 @@ eelgrass_relimp <- eelgrass_relimp %>%
 eelgrass_relimp <- eelgrass_relimp %>%
   mutate(variable = reorder(variable, relimp, FUN = mean))
 
-eelrelimp<-ggplot(eelgrass_relimp, aes(x = model, y = variable, fill = relimp)) +
+eelrelimp <- ggplot(
+  eelgrass_relimp,
+  aes(x = model, y = variable, fill = relimp)
+) +
   geom_tile(color = "black", linewidth = 0.3) +
+  geom_text(
+    aes(label = sprintf("%.1f", relimp)),
+    colour = "white",
+    fontface = "bold",
+    size = 3
+  ) +
   scale_fill_viridis_c(
     option = "viridis",
     trans = "sqrt",
@@ -1077,10 +1190,24 @@ eelrelimp<-ggplot(eelgrass_relimp, aes(x = model, y = variable, fill = relimp)) 
     panel.spacing = element_blank(),
     plot.margin = margin(0, 0, 0, 0),
     axis.title = element_blank(),
-    axis.text.x.top = element_text(angle = 90, vjust = 0.5, hjust = 0),
+    
+    axis.text.y = element_text(size = 8),
+    
+    axis.text.x.top = element_text(
+      size = 8,
+      angle = 90,
+      vjust = 0.5,
+      hjust = 0
+    ),
+    
     axis.text.x.bottom = element_blank(),
+    
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8),
+    
     axis.ticks = element_blank()
   )
+
 eelrelimp
 
 
@@ -1177,8 +1304,17 @@ surfgrass_relimp <- surfgrass_relimp %>%
 surfgrass_relimp <- surfgrass_relimp %>%
   mutate(variable = reorder(variable, relimp, FUN = mean))
 
-surfrelimp<-ggplot(surfgrass_relimp, aes(x = model, y = variable, fill = relimp)) +
+surfrelimp <- ggplot(
+  surfgrass_relimp,
+  aes(x = model, y = variable, fill = relimp)
+) +
   geom_tile(color = "black", linewidth = 0.3) +
+  geom_text(
+    aes(label = sprintf("%.1f", relimp)),
+    colour = "white",
+    fontface = "bold",
+    size = 3
+  ) +
   scale_fill_viridis_c(
     option = "viridis",
     trans = "log1p",
@@ -1192,10 +1328,24 @@ surfrelimp<-ggplot(surfgrass_relimp, aes(x = model, y = variable, fill = relimp)
     panel.spacing = element_blank(),
     plot.margin = margin(0, 0, 0, 0),
     axis.title = element_blank(),
-    axis.text.x.top = element_text(angle = 90, vjust = 0.5, hjust = 0),
+    
+    axis.text.y = element_text(size = 8),
+    
+    axis.text.x.top = element_text(
+      size = 8,
+      angle = 90,
+      vjust = 0.5,
+      hjust = 0
+    ),
+    
     axis.text.x.bottom = element_blank(),
+    
+    legend.text = element_text(size = 8),
+    legend.title = element_text(size = 8),
+    
     axis.ticks = element_blank()
   )
+   
 
 eelrelimp <- eelrelimp + theme(plot.margin = margin(5, 5, 5, 5))
 surfrelimp <- surfrelimp + theme(plot.margin = margin(5, 5, 5, 5))
@@ -1228,7 +1378,15 @@ relimp<- (eelrelimp / surfrelimp) +
 relimp
 ggsave("figures/figure_relimp_nep.png", plot = relimp, width = 8, height = 6, dpi = 300)
 
-
+ggsave(
+  filename = "figures/Figure_RelImp_NEP.pdf",
+  plot = relimp,
+  width = 180,
+  height = 180,
+  units = "mm",
+  device = cairo_pdf,
+  bg = "white"
+)
 
 
 
@@ -1236,9 +1394,10 @@ ggsave("figures/figure_relimp_nep.png", plot = relimp, width = 8, height = 6, dp
 # just do best and worst models for figure
 # eelgrass best model is XGBoost_nep and worst is BGM_nep
 # surfgrass best model is and worse is
-load("~/PhD/Chapters/Chapter-1-BC-Seagrass-Distribution/bc-seagrass-sdm/code/output_data/model_results/final_metrics_eelgrass.RData")
-load("~/PhD/Chapters/Chapter-1-BC-Seagrass-Distribution/bc-seagrass-sdm/code/output_data/model_results/final_metrics_surfgrass.RData")
-
+load("code/output_data/model_results/final_metrics_eelgrass.RData")
+load("code/output_data/model_results/final_metrics_surfgrass.RData")
+load("code/output_data/model_results/final_metrics_eelgrass_fieldnointertidal.RData")
+load("code/output_data/model_results/final_metrics_surfgrass_fieldnointertidal.RData")
 
 #need to extract predictions from the 2013-2023 test data
 load("code/output_data/seagrass_model_inputs.RData")
@@ -1249,6 +1408,20 @@ seagrass_data %>%
   summarise(
     pct_may_sep = 100 * mean(Month %in% 5:9)
   )
+
+#jsut want to look at distribution of sites pre 2013 in intertidal and subtidal
+seagrass_data_pre <- seagrass_data %>% filter (Year < 2013) 
+seagrass_data_pre <- seagrass_data_pre %>%
+  mutate(
+    Tidal_zone = if_else(depth > -1, "Subtidal", "Intertidal"),
+    Tidal_zone = factor(Tidal_zone, levels = c("Subtidal", "Intertidal"))
+  )
+seagrass_data_pre %>%
+  count(Tidal_zone) %>%
+  mutate(
+    Percentage = round(n / sum(n) * 100, 2)
+  )
+
 
 seagrass_data <- seagrass_data %>% filter (Year >= 2013) 
 seagrass_data_sf <- sf::st_as_sf(seagrass_data, coords = c("X_m", "Y_m"), crs = 3005) 
@@ -1619,19 +1792,19 @@ eelgrass <- ggplot(plot_dat,
        aes(x = Presence,
            y = predicted_suitability,
            fill = Tidal_zone)) +
-  geom_text(
-    data = panel_labels,
-    aes(
-      x = Presence,
-      y = y,
-      label = label
-    ),
-    inherit.aes = FALSE,
-    fontface = "bold",
-    size = 6,
-    hjust = 2.8,
-    vjust = 1.1
-  ) +
+  # geom_text(
+  #   data = panel_labels,
+  #   aes(
+  #     x = Presence,
+  #     y = y,
+  #     label = label
+  #   ),
+  #   inherit.aes = FALSE,
+  #   fontface = "bold",
+  #   size = 6,
+  #   hjust = 2.8,
+  #   vjust = 1.1
+  # ) +
   geom_boxplot(
     aes(group = interaction(Presence, Tidal_zone)),
     position = position_dodge(width = 0.75),
@@ -1685,7 +1858,7 @@ eelgrass <- ggplot(plot_dat,
       "Independent" = "dotdash",
       "Targeted" = "twodash"
     ),
-    name = "Validation threshold"
+    name = "Classification threshold"
   ) +
   labs(
     x = NULL,
@@ -1705,18 +1878,144 @@ eelgrass <- ggplot(plot_dat,
   
   theme(
     strip.background = element_blank(),
-    panel.grid = element_blank(), 
-    strip.text = element_text(face = "bold"),
-    axis.text.x = element_text(size = 10),
-    panel.spacing.y = unit(1, "lines"),
-    legend.position = "none"
+    panel.grid = element_blank(),
+    strip.text = element_text(size = 8, face = "bold"),
+    axis.title = element_text(size = 8),
+    axis.text = element_text(size = 7),
+    axis.text.x = element_text(size = 7),
+    legend.title = element_text(size = 8),
+    legend.text = element_text(size = 7),
+    panel.spacing.y = grid::unit(1, "lines"),
+    legend.position = "none",
+    legend.box = "horizontal"
   )
 
   eelgrass
 
+# figure for presentation
+  plot_dat_top <- plot_dat |>
+    dplyr::filter(Algorithm == "Highest performing")
+  
+  thresholds_top <- thresholds |>
+    dplyr::filter(Algorithm == "Highest performing")
+  
+  n_labels_top <- n_labels |>
+    dplyr::filter(Algorithm == "Highest performing")
+  
+  
+  eelgrass_pres <- ggplot(
+    plot_dat_top,
+    aes(
+      x = Presence,
+      y = predicted_suitability,
+      fill = Tidal_zone
+    )
+  ) +
+    geom_boxplot(
+      aes(group = interaction(Presence, Tidal_zone)),
+      position = position_dodge(width = 0.75),
+      outlier.shape = NA,
+      width = 0.6,
+      linewidth = 0.7
+    ) +
+    geom_hline(
+      data = thresholds_top,
+      aes(
+        yintercept = threshold,
+        linetype = Threshold_type
+      ),
+      inherit.aes = FALSE,
+      colour = "black",
+      linewidth = 0.7
+    ) +
+    facet_grid(
+      . ~ Dataset
+    ) +
+    geom_text(
+      data = n_labels_top,
+      aes(
+        x = Presence,
+        y = y,
+        group = Tidal_zone,
+        label = label
+      ),
+      position = position_dodge2(width = 0.75),
+      hjust = -0.08,
+      angle = 30,
+      size = 4,
+      inherit.aes = FALSE
+    ) +
+    scale_fill_manual(
+      values = c(
+        "Subtidal" = "#0B5D5E",
+        "Intertidal" = "#6EC6C4"
+      )
+    ) +
+    scale_linetype_manual(
+      values = c(
+        "Spatial" = "solid",
+        "Temporal" = "dashed",
+        "Independent" = "dotdash",
+        "Targeted" = "twodash"
+      ),
+      name = "Classification threshold"
+    ) +
+    scale_y_continuous(
+      limits = c(0, 0.8),
+      breaks = seq(0, 0.8, by = 0.2),
+      expand = c(0, 0)
+    ) +
+    labs(
+      title = NULL,
+      x = "Observed eelgrass status",
+      y = "Predicted probability of eelgrass occurrence"
+    ) +
+    theme_bw(base_size = 16) +
+    theme(
+      strip.background = element_blank(),
+      panel.grid = element_blank(),
+      
+      # Facet titles
+      strip.text = element_text(
+        face = "bold",
+        size = 17
+      ),
+      
+      # Axis titles
+      axis.title.x = element_text(
+        size = 17,
+        face = "bold",
+        margin = margin(t = 10)
+      ),
+      axis.title.y = element_text(
+        size = 17,
+        face = "bold",
+        margin = margin(r = 12)
+      ),
+      
+      # Axis tick labels
+      axis.text.x = element_text(size = 14),
+      axis.text.y = element_text(size = 14),
+      
+      # Panel spacing
+      panel.spacing.x = unit(0.8, "lines"),
+      
+      # Legend (currently hidden)
+      legend.position = "none"
+    )
+  
+  eelgrass_pres
+  
 
   
-  
+  ggsave(
+    filename = "figures/eelgrass_presentation_occurence.png",
+    plot = eelgrass_pres,
+    width = 290,
+    height = 190,
+    units = "mm",
+    dpi = 600,
+    bg = "white" )
   
   
   best_model_surf <- "XGBoost_nep"
@@ -1870,26 +2169,24 @@ eelgrass <- ggplot(plot_dat,
     label = c("D", "E", "F")
   )
   
-      
-    
   
   surfgrass <- ggplot(plot_dat_surf,
                      aes(x = Presence,
                          y = predicted_suitability,
                          fill = Tidal_zone)) +
-    geom_text(
-      data = panel_labels_surf,
-      aes(
-        x = Presence,
-        y = y,
-        label = label
-      ),
-      inherit.aes = FALSE,
-      fontface = "bold",
-      size = 6,
-      hjust = 2.8,
-      vjust = 1.1
-    ) +
+    # geom_text(
+    #   data = panel_labels_surf,
+    #   aes(
+    #     x = Presence,
+    #     y = y,
+    #     label = label
+    #   ),
+    #   inherit.aes = FALSE,
+    #   fontface = "bold",
+    #   size = 6,
+    #   hjust = 2.8,
+    #   vjust = 1.1
+    # ) +
     geom_boxplot(
       aes(group = interaction(Presence, Tidal_zone)),
       position = position_dodge(width = 0.75),
@@ -1944,7 +2241,7 @@ eelgrass <- ggplot(plot_dat,
         "Independent" = "dotdash",
         "Targeted" = "twodash"
       ),
-      name = "Validation threshold"
+      name = "Classification threshold"
     ) +
     labs(
       x = NULL,
@@ -1961,23 +2258,26 @@ eelgrass <- ggplot(plot_dat,
     ) + 
     
     theme_bw() +
-    
     theme(
       strip.background = element_blank(),
-      panel.grid = element_blank(), 
-      strip.text = element_text(face = "bold"),
-      axis.text.x = element_text(size = 10),
-      panel.spacing.y = unit(1, "lines"),
+      panel.grid = element_blank(),
+      strip.text = element_text(size = 8, face = "bold"),
+      axis.title = element_text(size = 8),
+      axis.text = element_text(size = 7),
+      axis.text.x = element_text(size = 7),
+      legend.title = element_text(size = 8),
+      legend.text = element_text(size = 7),
+      panel.spacing.y = grid::unit(1, "lines"),
       legend.position = "bottom",
-      legend.box = "horizontal"
-    ) +
-    guides(
-      linetype = guide_legend(
-        title = "Validation\nthreshold",
-        nrow = 2,
-        byrow = TRUE
-      )
-    )
+      legend.box = "horizontal")
+    # ) +
+    # guides(
+    #   linetype = guide_legend(
+    #     title = "Validation\nthreshold",
+    #     nrow = 2,
+    #     byrow = TRUE
+    #   )
+    # )
   
   surfgrass
   
@@ -1987,24 +2287,90 @@ eelgrass <- ggplot(plot_dat,
   
   occurrence_plot <- eelgrass / surfgrass +
     plot_layout(
-      heights = c(3, 3.5))
+      heights = c(3, 3))
   
   occurrence_plot   
  
+  # ggsave(
+  #   filename = "figures/occurrence_plots.png",
+  #   plot = occurrence_plot,
+  #   width = 180,
+  #   height = 210,
+  #   units = "mm",
+  #   dpi = 600,
+  #   bg = "white" )
+  
   ggsave(
-    filename = "figures/occurrence_plots.png",
+    filename = "figures/Figure_OccurrencePlots.pdf",
     plot = occurrence_plot,
+    device = cairo_pdf,
     width = 180,
-    height = 210,
+    height = 185,
     units = "mm",
-    dpi = 600,
-    bg = "white" )
+    bg = "white"
+  )
+  
+  
+## Supplamental figure to show metrics of XGBoost Nep model with and without intertidal
+  
+  final_metrics_eelgrass <- final_metrics_eelgrass %>% 
+    select (model, auc_field, tjur_field, brier_field, logloss_field, tss_field, sensitivity_field, specificity_field) %>%
+    filter(model == "XGBoost_nep") %>%
+    mutate(
+      model = recode(model,
+                     "XGBoost_nep" = "XGBoost_nep intetidal and subtidal")
+    )
+  final_metrics_eelgrass_nointertidal <- final_metrics_eelgrass_nointertidal %>% 
+    select (model, auc_field, tjur_field, brier_field, logloss_field, tss_field, sensitivity_field, specificity_field) %>%
+    filter(model == "XGBoost_nep") %>%
+    mutate(
+      model = recode(model,
+                     "XGBoost_nep" = "XGBoost_nep subtidal only "))
+  
+  field_metrics_eelgrass <- rbind(final_metrics_eelgrass, final_metrics_eelgrass_nointertidal)
+  
+  field_metrics_eelgrass <- field_metrics_eelgrass %>%
+    rename(AUC = auc_field,
+           TjurR2 = tjur_field,
+           Brier = brier_field,
+           Logloss = logloss_field,
+           TSS = tss_field,
+           Sensitivity = sensitivity_field,
+           Specificity = specificity_field)
+  
+  
+  final_metrics_surfgrass <- final_metrics_surfgrass %>% 
+    select (model, auc_field, tjur_field, brier_field, logloss_field, tss_field, sensitivity_field, specificity_field) %>%
+    filter(model == "XGBoost_nep") %>%
+    mutate(
+      model = recode(model,
+                     "XGBoost_nep" = "XGBoost_nep intetidal and subtidal")
+    )
+  final_metrics_surfgrass_nointertidal <- final_metrics_surfgrass_nointertidal %>% 
+    select (model, auc_field, tjur_field, brier_field, logloss_field, tss_field, sensitivity_field, specificity_field) %>%
+    filter(model == "XGBoost_nep") %>%
+    mutate(
+      model = recode(model,
+                     "XGBoost_nep" = "XGBoost_nep subtidal only "))
+  
+  field_metrics_surfgrass <- rbind(final_metrics_surfgrass, final_metrics_surfgrass_nointertidal)
+  
+  field_metrics_surfgrass <- field_metrics_surfgrass %>%
+    rename(AUC = auc_field,
+           TjurR2 = tjur_field,
+           Brier = brier_field,
+           Logloss = logloss_field,
+           TSS = tss_field,
+           Sensitivity = sensitivity_field,
+           Specificity = specificity_field)
   
   
   
   
-
- 
+  
+  
+  
+  
   
   
   #Binary Prediction maps for eelgrass and surfgrass
@@ -2645,7 +3011,7 @@ hold <- terra::extract(x = tidal_index_all, y = env_20m_hg_sf)
  
  rsds_min <- make_atm_plot(
    "rsds_min",
-   expression("Min Surface Downwelling\nShortwave Flux (MJ m"^-2 * ")")
+   expression("Min RSDS (MJ m"^-2 * ")")
  )
  
  airtemp_min <- make_atm_plot(
@@ -2659,6 +3025,47 @@ hold <- terra::extract(x = tidal_index_all, y = env_20m_hg_sf)
    "Air temperature CV",
    show_x = TRUE
  )
+ 
+ atmos <- (
+   precip_mean /
+     precip_min /
+     rsds_min /
+     airtemp_min /
+     airtemp_cv
+ ) +
+   plot_layout(guides = "collect") &
+   theme(
+     # Axis titles
+     axis.title.x = element_text(size = 20),
+     axis.title.y = element_text(size = 20),
+     
+     # Axis tick labels
+     axis.text.x = element_text(size = 16),
+     axis.text.y = element_text(size = 16),
+     
+     # Legend
+     legend.title = element_text(size = 18),
+     legend.text = element_text(size = 16),
+     
+     # Overall legend appearance
+     legend.key.size = unit(1.2, "cm"),
+     
+     # Plot spacing and title styling
+     plot.title = element_text(size = 20)
+   ) &
+   theme(legend.position = "right")
+ 
+ 
+ ggsave(
+   filename = "figures/atmos_var.png",
+   plot = atmos,
+   width = 12,
+   height = 25,
+   dpi = 300,
+   bg = "white"
+ )
+ 
+ 
  
  salt_mean <- make_bccm_nep_plot(
    "salt_5m_mean_bccm",
@@ -2677,13 +3084,13 @@ hold <- terra::extract(x = tidal_index_all, y = env_20m_hg_sf)
  temp_mean <- make_bccm_nep_plot(
    "temp_5m_mean_bccm",
    "temp_5m_mean_nep36",
-   expression("Ocean subsurface temperature (" * degree * C * ")")
+   expression("Subsurface temperature (" * degree * C * ")")
  )
  
  temp_cv <- make_bccm_nep_plot(
    "temp_5m_cv_bccm",
    "temp_5m_cv_nep36",
-   expression("Ocean subsurface temperature CV")
+   expression("Subsurface temperature CV")
  )
  
  NH4_mean <- make_bccm_nep_plot(
@@ -2697,28 +3104,69 @@ hold <- terra::extract(x = tidal_index_all, y = env_20m_hg_sf)
  surfacetemp_cv <- make_bccm_nep_plot(
    "temp_s_cv_bccm",
    "temp_s_cv_nep36",
-   expression("Ocean surface temperature CV")
+   expression("Surface temperature CV")
  )
  
  
- atmos <- precip_mean / precip_min / rsds_min / airtemp_min / airtemp_cv + plot_layout(guides = "collect") & theme(legend.position = "right")
+# atmos <- precip_mean / precip_min / rsds_min / airtemp_min / airtemp_cv + plot_layout(guides = "collect") & theme(legend.position = "right")
  
- ggsave(
-   filename = "figures/atmos_var.png",
-   plot = atmos,
-   width = 12,
-   height = 20,
-   dpi = 300,
-   bg = "white"
- )
+ # Remove x-axis titles from all panels except the bottom one
+ salt_mean <- salt_mean +
+   theme(axis.text.x = element_blank(),
+         axis.ticks.x = element_blank(),
+         axis.title.x = element_blank())
  
- ocean<- salt_mean / salt_cv / temp_mean / temp_cv / surfacetemp_cv / NH4_mean + plot_layout(guides = "collect") & theme(legend.position = "right")
+ salt_cv <- salt_cv +
+   theme(axis.text.x = element_blank(),
+         axis.ticks.x = element_blank(),
+         axis.title.x = element_blank())
+ 
+ temp_mean <- temp_mean +
+   theme(axis.text.x = element_blank(),
+         axis.ticks.x = element_blank(),
+         axis.title.x = element_blank())
+ 
+ temp_cv <- temp_cv +
+   theme(axis.text.x = element_blank(),
+         axis.ticks.x = element_blank(),
+         axis.title.x = element_blank())
+ 
+ surfacetemp_cv <- surfacetemp_cv +
+   theme(axis.text.x = element_blank(),
+         axis.ticks.x = element_blank(),
+         axis.title.x = element_blank())
+ 
+ ocean <- (
+   salt_mean /
+     salt_cv /
+     temp_mean /
+     temp_cv /
+     surfacetemp_cv /
+     NH4_mean
+ ) +
+   plot_layout(guides = "collect") &
+   theme(
+     axis.title.x = element_text(size = 24),
+     axis.title.y = element_text(
+       size = 18,
+       margin = margin(r = 15)
+     ),
+     axis.text.x = element_text(size = 20),
+     axis.text.y = element_text(size = 15),
+     legend.title = element_text(size = 20),
+     legend.text = element_text(size = 20),
+     legend.key.size = unit(1.2, "cm"),
+     legend.position = "right",
+     plot.title = element_text(size = 20),
+     plot.margin = margin(8, 15, 8, 25)
+   )
+ 
  
  ggsave(
    filename = "figures/ocean_var.png",
    plot = ocean,
    width = 14,
-   height = 20,
+   height = 25,
    dpi = 300,
    bg = "white"
  )
@@ -2729,234 +3177,234 @@ hold <- terra::extract(x = tidal_index_all, y = env_20m_hg_sf)
  
  # MESS figures
  
- hindcast_predictor_data_nep <- env_20m_all %>% select(temp_s_cv_nep362013_2023, NH4_5m_mean_nep362013_2023, temp_5m_mean_nep362013_2023, 
-                                                       temp_5m_cv_nep362013_2023, salt_5m_mean_nep362013_2023, salt_5m_cv_nep362013_2023, 
-                                                       precip_mean2013_2023, precip_min2013_2023, temp_air_min2013_2023, temp_air_cv2013_2023,
-                                                       rsds_min2013_2023, tidal, rei)
- hindcast_predictor_data_nep <- hindcast_predictor_data_nep %>% rename (surftempcv_nep = temp_s_cv_nep362013_2023, 
-                                                                        NH4_nep = NH4_5m_mean_nep362013_2023, 
-                                                                        tempmean_nep = temp_5m_mean_nep362013_2023, 
-                                                                        tempcv_nep = temp_5m_cv_nep362013_2023, 
-                                                                        saltmean_nep = salt_5m_mean_nep362013_2023, 
-                                                                        saltcv_nep = salt_5m_cv_nep362013_2023, 
-                                                                        prmean = precip_mean2013_2023, 
-                                                                        prmin = precip_min2013_2023, 
-                                                                        airtempmin = temp_air_min2013_2023, 
-                                                                        airtempcv = temp_air_cv2013_2023,
-                                                                        rsdsmin = rsds_min2013_2023)
- 
- 
- transect_predictor_data <- obs_decade %>% select(surftempcv_nep, NH4_nep, tempmean_nep, tempcv_nep, saltmean_nep, saltcv_nep, 
-                                                   prmean, prmin, airtempmin, airtempcv, rsdsmin, tidal, rei)
- names(hindcast_predictor_data_nep)
- names(transect_predictor_data)
- mess_all<- predicts::mess(x = hindcast_predictor_data_nep, v= transect_predictor_data, full = FALSE)
- 
- transect_predictor_data_1993_2009 <- obs_decade %>% 
-   filter(Year< 2010) %>%
-   select(surftempcv_nep, NH4_nep, tempmean_nep, tempcv_nep, saltmean_nep, saltcv_nep, 
-          prmean, prmin, airtempmin, airtempcv, rsdsmin, tidal, rei)
- 
- # MESS from only pre-2010 survey data
-  mess_pre2010 <- predicts::mess(x = hindcast_predictor_data_nep, v = transect_predictor_data_1993_2009, full = FALSE)
-  
-  mess_df <- env_20m_all %>%
-    select(X_m, Y_m) %>%
-    mutate(
-      mess_all = mess_all,
-      mess_pre2010 = mess_pre2010,
-      extrap_all = mess_all < 0,
-      extrap_pre2010 = mess_pre2010 < 0
-    )
-
-  mess_df <- mess_df %>%
-    mutate(
-      extrap_type = case_when(
-        extrap_all & extrap_pre2010 ~ "Both",
-        !extrap_all & extrap_pre2010 ~ "Pre-2010 only",
-        extrap_all & !extrap_pre2010 ~ "All-data only",
-        TRUE ~ "Neither"
-      )
-    )  
-
-  mess_df <- mess_df %>%
-    mutate(
-      category = case_when(
-        mess_all < 0 ~ "Outside survey range",
-        mess_all >= 0 & mess_pre2010 < 0 ~ "Outside pre-2010 range only",
-        TRUE ~ "Within range"
-      )
-    )
-  
-  mess_summary <- mess_df %>%
-    count(category) %>%
-    mutate(
-      percent = 100 * n / sum(n)
-    )
-  
-  mess_summary
-  
-  save(mess_df, file = "code/output_data/mess.RData")
-  
-  
-  mess_plot <- mess_df |>
-    dplyr::filter(category %in% c(
-      "Outside survey range",
-      "Outside pre-2010 range only"
-    ))
-  
-  mess_fig <-  ggplot() +
-    geom_sf(
-      data = coastline,
-      fill = "grey95",
-      colour = "grey55",
-      linewidth = 0.3
-    ) +
-    geom_point(
-      data = mess_plot,
-      aes(X_m, Y_m, colour = category),
-      size = 1
-    ) +
-    scale_colour_manual(
-      values = c(
-        "Outside survey range" = "#1B9E77",
-        "Outside pre-2010 range only" = "#7570B3"
-      ),
-      name = NULL
-    ) +
-    coord_sf(
-      xlim = c(530000, 1228000),
-      ylim = c(366000, 1101000),
-      expand = FALSE
-    ) +
-    theme_bw() +
-    theme(
-      panel.grid = element_blank(),
-      strip.background = element_blank(),
-      strip.text = element_text(face = "bold"),
-      plot.title = element_text(face = "bold", hjust = 0.5),
-      axis.title = element_blank(),
-      legend.position = "bottom"
-    )
-  
-
-  
-  mess_fig
-  
-  ggsave(
-    filename = "figures/mess.png",
-    plot = mess_fig,
-    width = 180,
-    height = 210,
-    units = "mm",
-    dpi = 600,
-    bg = "white" )
-  
-  
-  
-  load("code/output_data/mess.RData")
-  
-  
-  mess_extrap <- cbind(
-    env_20m_all,
-    mess_df %>% dplyr::select(-X_m, -Y_m)
-  )
-  
-  mess_extrap <- mess_extrap %>%
-    dplyr::filter(category %in% c(
-      "Outside pre-2010 range only"
-    ))
-  
-  mess_extrap <- mess_extrap %>% select(temp_s_cv_nep362013_2023, NH4_5m_mean_nep362013_2023, temp_5m_mean_nep362013_2023, 
-                                                        temp_5m_cv_nep362013_2023, salt_5m_mean_nep362013_2023, salt_5m_cv_nep362013_2023, 
-                                                        precip_mean2013_2023, precip_min2013_2023, temp_air_min2013_2023, temp_air_cv2013_2023,
-                                                        rsds_min2013_2023, tidal, rei)
-  
-  
-  mess_extrap <- mess_extrap %>% 
-    rename(NH4_5m_mean_nep36 = NH4_5m_mean_nep362013_2023, 
-           salt_5m_mean_nep36 = salt_5m_mean_nep362013_2023, 
-           salt_5m_cv_nep36 = salt_5m_cv_nep362013_2023, 
-           temp_5m_mean_nep36 = temp_5m_mean_nep362013_2023, 
-           temp_5m_cv_nep36 = temp_5m_cv_nep362013_2023, 
-           temp_s_cv_nep36 = temp_s_cv_nep362013_2023,
-           precip_mean = precip_mean2013_2023, 
-           precip_min = precip_min2013_2023, 
-           rsds_min = rsds_min2013_2023, 
-           temp_air_min = temp_air_min2013_2023, 
-           temp_air_cv = temp_air_cv2013_2023)
-    
-  obs_mess <- obs_decade %>%
-    select (Year, X_m, Y_m, NH4_nep, saltmean_nep, saltcv_nep,
-            tempmean_nep, tempcv_nep, surftempcv_nep,
-            prmean, prmin, rsdsmin, airtempmin, airtempcv, rei, tidal, decade) %>%
-    filter(Year < 2010)
-  
-  obs_mess <- obs_mess %>%
-    rename(NH4_5m_mean_nep36 = NH4_nep,  
-           salt_5m_mean_nep36 = saltmean_nep,
-           salt_5m_cv_nep36 = saltcv_nep, 
-           temp_5m_mean_nep36 = tempmean_nep,
-           temp_5m_cv_nep36 = tempcv_nep,  
-           temp_s_cv_nep36 = surftempcv_nep,
-           precip_mean = prmean, 
-           precip_min = prmin, 
-           rsds_min = rsdsmin, 
-           temp_air_min = airtempmin, 
-           temp_air_cv = airtempcv)
-
-  obs_mess <- obs_mess %>% select(-Year, -X_m, -Y_m, -decade)
-  
-  vars <- names(obs_mess)
-  
-  range_comparison <- purrr::map_dfr(vars, function(v){
-    
-    obs_min <- min(obs_mess[[v]], na.rm = TRUE)
-    obs_max <- max(obs_mess[[v]], na.rm = TRUE)
-    
-    mess_vals <- mess_extrap[[v]]
-    
-    tibble(
-      variable = v,
-      prop_below = mean(mess_vals < obs_min, na.rm = TRUE),
-      prop_above = mean(mess_vals > obs_max, na.rm = TRUE),
-      prop_outside = mean(
-        mess_vals < obs_min | mess_vals > obs_max,
-        na.rm = TRUE
-      )
-    )
-    
-  })
-  
-  range_comparison %>%
-    arrange(desc(prop_outside))  
-  
-  
-  cohens_d <- purrr::map_dfr(vars, function(v){
-    
-    x <- obs_mess[[v]]
-    y <- mess_extrap[[v]]
-    
-    m1 <- mean(x, na.rm = TRUE)
-    m2 <- mean(y, na.rm = TRUE)
-    
-    sd_pool <- sqrt(
-      (sd(x, na.rm = TRUE)^2 +
-         sd(y, na.rm = TRUE)^2) / 2
-    )
-    
-    tibble(
-      variable = v,
-      cohens_d = (m2 - m1) / sd_pool
-    )
-    
-  })
-  
-  cohens_d %>%
-    arrange(desc(abs(cohens_d)))
-  
-  
-  
+ # hindcast_predictor_data_nep <- env_20m_all %>% select(temp_s_cv_nep362013_2023, NH4_5m_mean_nep362013_2023, temp_5m_mean_nep362013_2023, 
+ #                                                       temp_5m_cv_nep362013_2023, salt_5m_mean_nep362013_2023, salt_5m_cv_nep362013_2023, 
+ #                                                       precip_mean2013_2023, precip_min2013_2023, temp_air_min2013_2023, temp_air_cv2013_2023,
+ #                                                       rsds_min2013_2023, tidal, rei)
+ # hindcast_predictor_data_nep <- hindcast_predictor_data_nep %>% rename (surftempcv_nep = temp_s_cv_nep362013_2023, 
+ #                                                                        NH4_nep = NH4_5m_mean_nep362013_2023, 
+ #                                                                        tempmean_nep = temp_5m_mean_nep362013_2023, 
+ #                                                                        tempcv_nep = temp_5m_cv_nep362013_2023, 
+ #                                                                        saltmean_nep = salt_5m_mean_nep362013_2023, 
+ #                                                                        saltcv_nep = salt_5m_cv_nep362013_2023, 
+ #                                                                        prmean = precip_mean2013_2023, 
+ #                                                                        prmin = precip_min2013_2023, 
+ #                                                                        airtempmin = temp_air_min2013_2023, 
+ #                                                                        airtempcv = temp_air_cv2013_2023,
+ #                                                                        rsdsmin = rsds_min2013_2023)
+ # 
+ # 
+ # transect_predictor_data <- obs_decade %>% select(surftempcv_nep, NH4_nep, tempmean_nep, tempcv_nep, saltmean_nep, saltcv_nep, 
+ #                                                   prmean, prmin, airtempmin, airtempcv, rsdsmin, tidal, rei)
+ # names(hindcast_predictor_data_nep)
+ # names(transect_predictor_data)
+ # mess_all<- predicts::mess(x = hindcast_predictor_data_nep, v= transect_predictor_data, full = FALSE)
+ # 
+ # transect_predictor_data_1993_2009 <- obs_decade %>% 
+ #   filter(Year< 2010) %>%
+ #   select(surftempcv_nep, NH4_nep, tempmean_nep, tempcv_nep, saltmean_nep, saltcv_nep, 
+ #          prmean, prmin, airtempmin, airtempcv, rsdsmin, tidal, rei)
+ # 
+ # # MESS from only pre-2010 survey data
+ #  mess_pre2010 <- predicts::mess(x = hindcast_predictor_data_nep, v = transect_predictor_data_1993_2009, full = FALSE)
+ #  
+ #  mess_df <- env_20m_all %>%
+ #    select(X_m, Y_m) %>%
+ #    mutate(
+ #      mess_all = mess_all,
+ #      mess_pre2010 = mess_pre2010,
+ #      extrap_all = mess_all < 0,
+ #      extrap_pre2010 = mess_pre2010 < 0
+ #    )
+ # 
+ #  mess_df <- mess_df %>%
+ #    mutate(
+ #      extrap_type = case_when(
+ #        extrap_all & extrap_pre2010 ~ "Both",
+ #        !extrap_all & extrap_pre2010 ~ "Pre-2010 only",
+ #        extrap_all & !extrap_pre2010 ~ "All-data only",
+ #        TRUE ~ "Neither"
+ #      )
+ #    )  
+ # 
+ #  mess_df <- mess_df %>%
+ #    mutate(
+ #      category = case_when(
+ #        mess_all < 0 ~ "Outside survey range",
+ #        mess_all >= 0 & mess_pre2010 < 0 ~ "Outside pre-2010 range only",
+ #        TRUE ~ "Within range"
+ #      )
+ #    )
+ #  
+ #  mess_summary <- mess_df %>%
+ #    count(category) %>%
+ #    mutate(
+ #      percent = 100 * n / sum(n)
+ #    )
+ #  
+ #  mess_summary
+ #  
+ #  save(mess_df, file = "code/output_data/mess.RData")
+ #  
+ #  
+ #  mess_plot <- mess_df |>
+ #    dplyr::filter(category %in% c(
+ #      "Outside survey range",
+ #      "Outside pre-2010 range only"
+ #    ))
+ #  
+ #  mess_fig <-  ggplot() +
+ #    geom_sf(
+ #      data = coastline,
+ #      fill = "grey95",
+ #      colour = "grey55",
+ #      linewidth = 0.3
+ #    ) +
+ #    geom_point(
+ #      data = mess_plot,
+ #      aes(X_m, Y_m, colour = category),
+ #      size = 1
+ #    ) +
+ #    scale_colour_manual(
+ #      values = c(
+ #        "Outside survey range" = "#1B9E77",
+ #        "Outside pre-2010 range only" = "#7570B3"
+ #      ),
+ #      name = NULL
+ #    ) +
+ #    coord_sf(
+ #      xlim = c(530000, 1228000),
+ #      ylim = c(366000, 1101000),
+ #      expand = FALSE
+ #    ) +
+ #    theme_bw() +
+ #    theme(
+ #      panel.grid = element_blank(),
+ #      strip.background = element_blank(),
+ #      strip.text = element_text(face = "bold"),
+ #      plot.title = element_text(face = "bold", hjust = 0.5),
+ #      axis.title = element_blank(),
+ #      legend.position = "bottom"
+ #    )
+ #  
+ # 
+ #  
+ #  mess_fig
+ #  
+ #  ggsave(
+ #    filename = "figures/mess.png",
+ #    plot = mess_fig,
+ #    width = 180,
+ #    height = 210,
+ #    units = "mm",
+ #    dpi = 600,
+ #    bg = "white" )
+ #  
+ #  
+ #  
+ #  load("code/output_data/mess.RData")
+ #  
+ #  
+ #  mess_extrap <- cbind(
+ #    env_20m_all,
+ #    mess_df %>% dplyr::select(-X_m, -Y_m)
+ #  )
+ #  
+ #  mess_extrap <- mess_extrap %>%
+ #    dplyr::filter(category %in% c(
+ #      "Outside pre-2010 range only"
+ #    ))
+ #  
+ #  mess_extrap <- mess_extrap %>% select(temp_s_cv_nep362013_2023, NH4_5m_mean_nep362013_2023, temp_5m_mean_nep362013_2023, 
+ #                                                        temp_5m_cv_nep362013_2023, salt_5m_mean_nep362013_2023, salt_5m_cv_nep362013_2023, 
+ #                                                        precip_mean2013_2023, precip_min2013_2023, temp_air_min2013_2023, temp_air_cv2013_2023,
+ #                                                        rsds_min2013_2023, tidal, rei)
+ #  
+ #  
+ #  mess_extrap <- mess_extrap %>% 
+ #    rename(NH4_5m_mean_nep36 = NH4_5m_mean_nep362013_2023, 
+ #           salt_5m_mean_nep36 = salt_5m_mean_nep362013_2023, 
+ #           salt_5m_cv_nep36 = salt_5m_cv_nep362013_2023, 
+ #           temp_5m_mean_nep36 = temp_5m_mean_nep362013_2023, 
+ #           temp_5m_cv_nep36 = temp_5m_cv_nep362013_2023, 
+ #           temp_s_cv_nep36 = temp_s_cv_nep362013_2023,
+ #           precip_mean = precip_mean2013_2023, 
+ #           precip_min = precip_min2013_2023, 
+ #           rsds_min = rsds_min2013_2023, 
+ #           temp_air_min = temp_air_min2013_2023, 
+ #           temp_air_cv = temp_air_cv2013_2023)
+ #    
+ #  obs_mess <- obs_decade %>%
+ #    select (Year, X_m, Y_m, NH4_nep, saltmean_nep, saltcv_nep,
+ #            tempmean_nep, tempcv_nep, surftempcv_nep,
+ #            prmean, prmin, rsdsmin, airtempmin, airtempcv, rei, tidal, decade) %>%
+ #    filter(Year < 2010)
+ #  
+ #  obs_mess <- obs_mess %>%
+ #    rename(NH4_5m_mean_nep36 = NH4_nep,  
+ #           salt_5m_mean_nep36 = saltmean_nep,
+ #           salt_5m_cv_nep36 = saltcv_nep, 
+ #           temp_5m_mean_nep36 = tempmean_nep,
+ #           temp_5m_cv_nep36 = tempcv_nep,  
+ #           temp_s_cv_nep36 = surftempcv_nep,
+ #           precip_mean = prmean, 
+ #           precip_min = prmin, 
+ #           rsds_min = rsdsmin, 
+ #           temp_air_min = airtempmin, 
+ #           temp_air_cv = airtempcv)
+ # 
+ #  obs_mess <- obs_mess %>% select(-Year, -X_m, -Y_m, -decade)
+ #  
+ #  vars <- names(obs_mess)
+ #  
+ #  range_comparison <- purrr::map_dfr(vars, function(v){
+ #    
+ #    obs_min <- min(obs_mess[[v]], na.rm = TRUE)
+ #    obs_max <- max(obs_mess[[v]], na.rm = TRUE)
+ #    
+ #    mess_vals <- mess_extrap[[v]]
+ #    
+ #    tibble(
+ #      variable = v,
+ #      prop_below = mean(mess_vals < obs_min, na.rm = TRUE),
+ #      prop_above = mean(mess_vals > obs_max, na.rm = TRUE),
+ #      prop_outside = mean(
+ #        mess_vals < obs_min | mess_vals > obs_max,
+ #        na.rm = TRUE
+ #      )
+ #    )
+ #    
+ #  })
+ #  
+ #  range_comparison %>%
+ #    arrange(desc(prop_outside))  
+ #  
+ #  
+ #  cohens_d <- purrr::map_dfr(vars, function(v){
+ #    
+ #    x <- obs_mess[[v]]
+ #    y <- mess_extrap[[v]]
+ #    
+ #    m1 <- mean(x, na.rm = TRUE)
+ #    m2 <- mean(y, na.rm = TRUE)
+ #    
+ #    sd_pool <- sqrt(
+ #      (sd(x, na.rm = TRUE)^2 +
+ #         sd(y, na.rm = TRUE)^2) / 2
+ #    )
+ #    
+ #    tibble(
+ #      variable = v,
+ #      cohens_d = (m2 - m1) / sd_pool
+ #    )
+ #    
+ #  })
+ #  
+ #  cohens_d %>%
+ #    arrange(desc(abs(cohens_d)))
+ #  
+ #  
+ #  
   
   
   ##### Independent validation figures
