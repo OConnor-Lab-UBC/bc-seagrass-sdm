@@ -874,7 +874,7 @@ metric_plot_nep <- ggplot(
     strip.background = element_blank(),
     strip.text = element_text(
       face = "bold",
-      size = 11
+      size = 10
     ),
     
     panel.grid.minor = element_blank(),
@@ -1085,7 +1085,7 @@ make_metric_plot <- function(data) {
       strip.background = element_blank(),
       strip.text = element_text(
         face = "bold",
-        size = 12
+        size = 10
       ),
       panel.grid = element_blank(),
       axis.text.y = element_text(size = 12),
@@ -1195,20 +1195,18 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
     scale_fill_gradientn(
       colours = my_cols,
       limits = c(0, 1),
+      breaks = c(0, 0.25, 0.5, 0.75, 1),
+      labels = c("0", "0.25", "0.50", "0.75", "1"),
       name = "Combined performance index",
       guide = guide_colorbar(
         direction = "horizontal",
         title.position = "top",
         title.hjust = 0.5,
-        barwidth = unit(5.5, "cm"),
+        barwidth = unit(5, "cm"),
         barheight = unit(0.35, "cm"),
         ticks = TRUE
       )
-    ) +
-    scale_x_continuous(
-      breaks = c(0, 0.25, 0.5, 0.75, 1),
-      labels = c("0", "0.25", "0.50", "0.75", "1")
-    ) +
+    )+
     theme_void() +
     theme(
       legend.position = "bottom",
@@ -1232,11 +1230,11 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
       legend = FALSE,
       color = my_cols,
       breaks = breaks,
-      cellwidth = 30,
-      cellheight = 25,
-      fontsize = 10,
+      cellwidth = 20,
+      cellheight = 18,
+      fontsize = 9,
       fontsize_row = 9,
-      fontsize_col = 10
+      fontsize_col = 9
     )
   })
 
@@ -1271,20 +1269,18 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
     scale_fill_gradientn(
       colours = my_cols,
       limits = c(0, 1),
+      breaks = c(0, 0.25, 0.5, 0.75, 1),
+      labels = c("0", "0.25", "0.50", "0.75", "1"),
       name = "Combined performance index",
       guide = guide_colorbar(
         direction = "horizontal",
         title.position = "top",
         title.hjust = 0.5,
-        barwidth = unit(5.5, "cm"),
+        barwidth = unit(5, "cm"),
         barheight = unit(0.35, "cm"),
         ticks = TRUE
       )
-    ) +
-    scale_x_continuous(
-      breaks = c(0, 0.25, 0.5, 0.75, 1),
-      labels = c("0", "0.25", "0.50", "0.75", "1")
-    ) +
+    )+
     theme_void() +
     theme(
       legend.position = "bottom",
@@ -1306,11 +1302,11 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
       legend = FALSE,
       color = my_cols,
       breaks = breaks,
-      cellwidth = 30,
-      cellheight = 25,
-      fontsize = 10,
+      cellwidth = 20,
+      cellheight = 18,
+      fontsize = 9,
       fontsize_row = 9,
-      fontsize_col = 10
+      fontsize_col = 9
     )
   })
   
@@ -1322,11 +1318,11 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
   eelgrass_heat <- plot_grid(
     ggdraw() +
       draw_label(
-        "B      Eelgrass",
+        "Eelgrass",
         x = 0.02,
         hjust = 0,
         fontface = "bold",
-        size = 14
+        size = 10
       ),
     heat_plot_eelgrass,
     ncol = 1,
@@ -1336,11 +1332,11 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
   surfgrass_heat <- plot_grid(
     ggdraw() +
       draw_label(
-        "C      Surfgrass",
+        "Surfgrass",
         x = 0.02,
         hjust = 0,
         fontface = "bold",
-        size = 14
+        size = 10
       ),
     heat_plot_surfgrass,
     ncol = 1,
@@ -1363,7 +1359,7 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
   #--------------------------------------------------
   
   metric_plot_nep <- metric_plot_nep +
-    labs(tag = "A") +
+    #labs(tag = "A") +
     theme(
       plot.tag = element_text(
         face = "bold",
@@ -1377,24 +1373,32 @@ heat_df_cat_eelgrass <- rank_table_pr_eelgrass %>%
     metric_plot_nep,
     heat_panel,
     ncol = 2,
-    rel_widths = c(3, 1.2)
+    rel_widths = c(3.1, 1.3)
   )
   
   final_plot
   
   
+  # ggsave(
+  #   filename = "figures/model_performance_metrics_heatmap_combined_nep.png",
+  #   plot = final_plot,
+  #   width = 200,
+  #   height = 200,
+  #   units = "mm",
+  #   dpi = 600,
+  #   bg = "white"
+  # )
+  
+  
   ggsave(
-    filename = "figures/model_performance_metrics_heatmap_combined_nep.png",
+    filename = "figures/model_performance_metrics_heatmap_combined_nep.pdf",
     plot = final_plot,
-    width = 200,
-    height = 200,
+    device = cairo_pdf,
+    width = 180,
+    height = 180,
     units = "mm",
-    dpi = 600,
     bg = "white"
   )
-  
-  
-  
   
   
   
