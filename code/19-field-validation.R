@@ -188,5 +188,49 @@ surfgrass_field_metrics_summary_nointertidal <- ph_metrics_nointertidal %>%
 final_metrics_surfgrass_nointertidal <- full_join(combined_metrics_surfgrass, surfgrass_field_metrics_summary_nointertidal, by = "model")
 save(final_metrics_surfgrass_nointertidal, file = "code/output_data/model_results/final_metrics_surfgrass_fieldnointertidal.RData")
 
+# reviewer asked for metrics based on tss from spatial
 
+source("code/modelling-functions.R")
+
+load("code/output_data/field_validation/validation_dataset.RData")
+
+load("code/output_data/model_results/metrics_eelgrass.RData")
+
+load("code/output_data/model_results/metrics_surfgrass.RData")
+
+eelgrass_field_thresholds <- c(
+  zo_bccm_nospatial_pred = 0.03703870,
+  zo_bccm_spatial_pred   = 0.03703870,
+  zo_nep_nospatial_pred  = 0.03703870,
+  zo_nep_spatial_pred    = 0.03703870,
+  zo_XGBOOST_nep_pred    = 0.04324882,
+  zo_XGBOOST_bccm_pred   = 0.04172938,
+  zo_GBM_nep_pred        = 0.03144839,
+  zo_GBM_bccm_pred       = 0.03113792
+)
+
+zm_metrics_transfer <- calc_field_metrics(
+  data = validation_sf,
+  obs_col = "ZM",
+  model_cols = grep("^zo_.*_pred$", names(validation_sf), value = TRUE),
+  threshold = eelgrass_field_thresholds
+)
+
+surfgrass_field_thresholds <- c(
+  ph_bccm_nospatial_pred = 0.01393274,
+  ph_bccm_spatial_pred   = 0.01393274,
+  ph_nep_nospatial_pred  = 0.01393274,
+  ph_nep_spatial_pred    = 0.01393274,
+  ph_XGBOOST_nep_pred    = 0.02832277,
+  ph_XGBOOST_bccm_pred   = 0.03516517,
+  ph_GBM_nep_pred        = 0.02094772,
+  ph_GBM_bccm_pred       = 0.02827643
+)
+
+ph_metrics_transfer <- calc_field_metrics(
+  data = validation_sf,
+  obs_col = "PH",
+  model_cols = grep("^ph_.*_pred$", names(validation_sf), value = TRUE),
+  threshold = surfgrass_field_thresholds
+)
 

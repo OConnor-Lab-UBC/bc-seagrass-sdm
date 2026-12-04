@@ -46,7 +46,10 @@ data <- filter(seagrass_data_long, species == sp) %>% rename(fold = fold_eelgras
 data <- data %>% mutate(Survey = as.factor(Survey)) # was still not recognizing i changed survye to factor so did it again
 print(paste(sp, " present in ", round((sum(data$presence)/nrow(data))*100,2), "% of observations", sep = ""))
 # eelgrass in 3.7% of 20 m aggregated observations
-
+data %>%
+  filter(Survey == "BHM") %>%
+  summarise(prevalence = round(mean(presence) * 100, 2))
+# eelgrass prevalence in research surveys is 5.67
 
 ####test variable correlation####
 # data_env_bccm<- data[, !grepl("nep", names(data), ignore.case = TRUE)] %>%  dplyr::select(7:49)
@@ -624,6 +627,10 @@ data <- filter(seagrass_data_long, species == sp) %>% rename(fold = fold_seagras
 data <- data %>% mutate(Survey = as.factor(Survey))
 print(paste(sp, " present in ", round((sum(data$presence)/nrow(data))*100,2), "% of observations", sep = ""))
 # present in 1.4% of 20 m cells
+data %>%
+  filter(Survey == "BHM") %>%
+  summarise(prevalence = round(mean(presence) * 100, 2))
+# surfgrass prevalence in research surveys is 4.91
 
 ## test VIF
 # my_model <- lm(presence~ depth_stnd + substrate + rei_sqrt_stnd + tempmin_stnd +

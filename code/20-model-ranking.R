@@ -141,31 +141,53 @@ rank_table_pr_eelgrass <- rank_table_eelgrass %>%
 rank_table_pr_eelgrass <- rank_table_pr_eelgrass %>%
   mutate(
     Spatial = rowMeans(
-      select(., starts_with("Spatial_")),
+      select(
+        .,
+        Spatial_AUC,
+        Spatial_TSS,
+        Spatial_Logloss
+      ),
       na.rm = TRUE
     ),
     
     Temporal = rowMeans(
-      select(., starts_with("Temporal_")),
+      select(
+        .,
+        Temporal_AUC,
+        Temporal_TSS,
+        Temporal_Logloss
+      ),
       na.rm = TRUE
     ),
     
     Independent = rowMeans(
-      select(., starts_with("Independent_")),
+      select(
+        .,
+        Independent_AUC,
+        Independent_TSS,
+        Independent_Logloss
+      ),
       na.rm = TRUE
     ),
     
     Targeted = rowMeans(
-      select(., starts_with("Targeted_")),
+      select(
+        .,
+        Targeted_AUC,
+        Targeted_TSS,
+        Targeted_Logloss
+      ),
       na.rm = TRUE
     ),
     
     FinalScore = rowMeans(
-      select(., 
-             starts_with("Spatial_"),
-             starts_with("Temporal_"),
-             starts_with("Independent_"),
-             starts_with("Targeted_")),
+      select(
+        .,
+        Spatial_AUC, Spatial_TSS, Spatial_Logloss,
+        Temporal_AUC, Temporal_TSS, Temporal_Logloss,
+        Independent_AUC, Independent_TSS, Independent_Logloss,
+        Targeted_AUC, Targeted_TSS, Targeted_Logloss
+      ),
       na.rm = TRUE
     )
   )
@@ -317,31 +339,53 @@ rank_table_pr_surfgrass <- rank_table_surfgrass %>%
 rank_table_pr_surfgrass <- rank_table_pr_surfgrass %>%
   mutate(
     Spatial = rowMeans(
-      select(., starts_with("Spatial_")),
+      select(
+        .,
+        Spatial_AUC,
+        Spatial_TSS,
+        Spatial_Logloss
+      ),
       na.rm = TRUE
     ),
     
     Temporal = rowMeans(
-      select(., starts_with("Temporal_")),
+      select(
+        .,
+        Temporal_AUC,
+        Temporal_TSS,
+        Temporal_Logloss
+      ),
       na.rm = TRUE
     ),
     
     Independent = rowMeans(
-      select(., starts_with("Independent_")),
+      select(
+        .,
+        Independent_AUC,
+        Independent_TSS,
+        Independent_Logloss
+      ),
       na.rm = TRUE
     ),
     
     Targeted = rowMeans(
-      select(., starts_with("Targeted_")),
+      select(
+        .,
+        Targeted_AUC,
+        Targeted_TSS,
+        Targeted_Logloss
+      ),
       na.rm = TRUE
     ),
     
     FinalScore = rowMeans(
-      select(., 
-             starts_with("Spatial_"),
-             starts_with("Temporal_"),
-             starts_with("Independent_"),
-             starts_with("Targeted_")),
+      select(
+        .,
+        Spatial_AUC, Spatial_TSS, Spatial_Logloss,
+        Temporal_AUC, Temporal_TSS, Temporal_Logloss,
+        Independent_AUC, Independent_TSS, Independent_Logloss,
+        Targeted_AUC, Targeted_TSS, Targeted_Logloss
+      ),
       na.rm = TRUE
     )
   )

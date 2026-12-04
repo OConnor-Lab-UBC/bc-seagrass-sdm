@@ -431,5 +431,87 @@ save(combined_metrics_surfgrass, file = "code/output_data/model_results/metrics_
 save(surfgrass_indep_metrics_summary, validation_metrics, surfgrass_df, surfgrass_sf, file = "code/output_data/model_results/surfgrass_independent_eval.RData")
 
 
+# reviewer asked for classification metrics based on thresholds transfered from spatial cross validation
 
+load("code/output_data/model_results/eelgrass_independent_eval.RData")
+load("code/output_data/model_results/surfgrass_independent_eval.RData")
 
+load("code/output_data/model_results/internal_metrics_eelgrass.RData")
+load("code/output_data/model_results/internal_metrics_surfgrass.RData")
+
+eelgrass_thresholds <- c(
+  GLM_bccm      = 0.03703870,
+  GLMM_bccm     = 0.03703870,
+  GLM_nep       = 0.03703870,
+  GLMM_nep      = 0.03703870,
+  XGBoost_nep   = 0.04324882,
+  XGBoost_bccm  = 0.04172938,
+  GBM_nep       = 0.03144839,
+  GBM_bccm      = 0.03113792
+)
+
+surfgrass_thresholds <- c(
+  GLM_bccm = 0.01393274,
+  GLMM_bccm   = 0.01393274,
+  GLM_nep  = 0.01393274,
+  GLMM_nep    = 0.01393274,
+  XGBoost_nep    = 0.02832277,
+  XGBoost_bccm   = 0.03516517,
+  GBM_nep        = 0.02094772,
+  GBM_bccm       = 0.02827643
+)
+model_cols <- c(
+  "GLM_bccm",
+  "GLMM_bccm",
+  "GBM_bccm",
+  "GBM_nep",
+  "GLM_nep",
+  "GLMM_nep",
+  "XGBoost_bccm",
+  "XGBoost_nep"
+)
+validation_metrics_transfer <- calc_independent_metrics(
+  data = eelgrass_df,
+  obs_col = "obs",
+  pa_set_col = "pa_set",
+  model_cols = model_cols,
+  threshold = eelgrass_thresholds
+)
+
+eelgrass_indep_metrics_transfer_summary <-
+  validation_metrics_transfer %>%
+  group_by(model) %>%
+  summarise(
+    auc = mean(auc, na.rm = TRUE),
+    tjur = mean(tjur, na.rm = TRUE),
+    brier = mean(brier, na.rm = TRUE),
+    logloss = mean(logloss, na.rm = TRUE),
+    sensitivity = mean(sensitivity, na.rm = TRUE),
+    specificity = mean(specificity, na.rm = TRUE),
+    tss = mean(tss, na.rm = TRUE),
+    threshold = mean(threshold, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+validation_metrics_transfer <- calc_independent_metrics(
+  data = surfgrass_df,
+  obs_col = "obs",
+  pa_set_col = "pa_set",
+  model_cols = model_cols,
+  threshold = surfgrass_thresholds
+)
+
+surfgrass_indep_metrics_transfer_summary <-
+  validation_metrics_transfer %>%
+  group_by(model) %>%
+  summarise(
+    auc = mean(auc, na.rm = TRUE),
+    tjur = mean(tjur, na.rm = TRUE),
+    brier = mean(brier, na.rm = TRUE),
+    logloss = mean(logloss, na.rm = TRUE),
+    sensitivity = mean(sensitivity, na.rm = TRUE),
+    specificity = mean(specificity, na.rm = TRUE),
+    tss = mean(tss, na.rm = TRUE),
+    threshold = mean(threshold, na.rm = TRUE),
+    .groups = "drop"
+  )
